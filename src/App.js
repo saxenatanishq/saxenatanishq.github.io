@@ -13,6 +13,18 @@ import MissMinutesChat from "./MyComps/MissMinutesChat";
 const getRoute = () =>
   window.location.hash.startsWith("#/blogs") ? "blogs" : "home";
 
+// Scroll to the homepage section named by the hash, if any. Uses offsetTop
+// (layout position, ignoring the .fade-in translateY) minus the section's
+// scroll-margin-top, so the heading lands where a normal anchor click would.
+const scrollToAnchor = (behavior) => {
+  const anchor = window.location.hash.slice(1);
+  if (!anchor || anchor.startsWith("/")) return;
+  const el = document.getElementById(anchor);
+  if (!el) return;
+  const margin = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0;
+  window.scrollTo({ top: el.offsetTop - margin, behavior });
+};
+
 function App() {
   const [route, setRoute] = useState(getRoute);
   const prevRoute = useRef(route);
@@ -36,25 +48,17 @@ function App() {
     document.title = "Tanishq Saxena";
 
     // Coming back from Blogs with a section hash (e.g. #about): the target
-    // only exists now that Body has mounted, so scroll to it. Use offsetTop
-    // (layout position, ignoring the .fade-in translateY) minus the section's
-    // scroll-margin-top, so the heading lands at the same spot as a normal
-    // anchor click. The browser handles first load and homepage clicks.
-    if (changed) {
-      const anchor = window.location.hash.slice(1);
-      if (anchor && !anchor.startsWith("/")) {
-        const el = document.getElementById(anchor);
-        if (el) {
-          const margin =
-            parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0;
-          window.scrollTo({
-            top: el.offsetTop - margin,
-            behavior: "smooth",
-          });
-        }
-      }
-    }
+    // only exists now that Body has mounted, so scroll to it. The browser
+    // handles homepage clicks.
+    if (changed) scrollToAnchor("smooth");
   }, [route]);
+
+  // First load with a section hash (e.g. a shared /#projects link): the
+  // browser tries the anchor before React has rendered the section, so it
+  // never scrolls. Do it once after the first render.
+  useEffect(() => {
+    scrollToAnchor("instant");
+  }, []);
 
   return (
     <div className="page-shell">
