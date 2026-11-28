@@ -11,6 +11,7 @@
 // same shape; the chat UI doesn't need to change.
 
 import projects from "../data/projects";
+import experience, { period } from "../data/experience";
 import skillGroups from "../data/skills";
 import { CONTACT, RESUME_URL } from "../data/profile";
 import { slugify } from "../terminal/commands";
@@ -129,7 +130,13 @@ const INTENTS = [
   {
     keys: ["intern", "interning", "internship", "imc", "company", "employer", "experience", "job", "agv", "research", "researcher", "codeclub"],
     reply: () => ({
-      text: "He's an undergrad researcher at AGV (autonomous ground vehicles) at IIT Kharagpur, a member of CodeClub, and an upcoming SWE Intern at IMC Trading in Mumbai.",
+      text:
+        "Here's his branch of the timeline: " +
+        experience
+          .map((e) => `${e.role} at ${e.org.split(" — ")[0]} (${period(e)}${e.upcoming ? ", upcoming" : ""})`)
+          .join("; ") +
+        ".",
+      actions: [{ type: "go", target: "experience" }],
       chips: [
         { label: "Research project", ask: "local inn" },
         { label: "Resume", ask: "resume" },
@@ -278,9 +285,10 @@ export function reply(input) {
 
 // Guided tour: each step scrolls to a section and says one line.
 export const TOUR = [
-  { target: "home", text: "This here's the TemPad: his variant file. That's me next to it!" },
-  { target: "about", text: "About: who he is and where he's headed next." },
-  { target: "projects", text: "Projects: his case files. Click a title to see the source." },
-  { target: "skills", text: "Skills: languages, frameworks and tools he works with." },
-  { target: "terminal", text: "Psst: press ` (or Ctrl+K) for the TemPad terminal. Try `help` in there. That's the tour, y'all!" },
+  { target: "home", text: "That's the TemPad terminal, live on the home page. Type `help` in it any time." },
+  { target: "about", text: "About: who he is, plus his variant file straight from the TVA archives." },
+  { target: "experience", text: "Experience: his branch of the Sacred Timeline, from CodeClub and AGV to IMC Trading next summer." },
+  { target: "projects", text: "Projects: his case files, each linked to the source on GitHub." },
+  { target: "skills", text: "Skills: the languages and tools he works with." },
+  { target: "terminal", text: "That's the tour, y'all! Ask me anything, or go poke the terminal up top." },
 ];

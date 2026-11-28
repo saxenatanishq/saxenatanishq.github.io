@@ -66,3 +66,10 @@ test("theme variant / tva toggle the easter-egg accent", () => {
   expect(run("theme tva").effects).toEqual([{ type: "variant", on: false }]);
   expect(complete("theme v")).toEqual({ value: "theme variant ", options: [] });
 });
+
+test("cat experience.txt lists roles with dates, upcoming marked", () => {
+  const text = run("cat experience.txt").out.map((l) => (typeof l === "string" ? l : l.text)).join("\n");
+  expect(text).toMatch(/IMC Trading/);
+  expect(text).toMatch(/May 2027 – Jul 2027 {2}\(upcoming\)/);
+  expect(run("cd experience").effects).toEqual([{ type: "go", target: "experience" }]);
+});

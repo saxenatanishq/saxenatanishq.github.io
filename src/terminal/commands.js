@@ -12,9 +12,10 @@
 import projects from "../data/projects";
 import skillGroups from "../data/skills";
 import { ABOUT, CONTACT, RESUME_URL } from "../data/profile";
+import experience, { period } from "../data/experience";
 import { cachedJSON } from "../lib/cachedJSON";
 
-export const SECTIONS = ["about", "projects", "skills", "blogs"];
+export const SECTIONS = ["about", "experience", "projects", "skills", "blogs"];
 const HOME_ALIASES = ["~", "/", "..", "home"];
 
 export const slugify = (heading) =>
@@ -29,6 +30,11 @@ const PROJECTS = projects.map((p, i) => ({ ...p, n: i + 1, slug: slugify(p.headi
 
 const FILES = {
   "about.txt": () => ABOUT,
+  "experience.txt": () =>
+    experience.flatMap((e) => [
+      { text: `${e.role} @ ${e.org}`, tone: "accent" },
+      "  " + period(e) + (e.upcoming ? "  (upcoming)" : "") + " · " + e.place,
+    ]),
   "skills.txt": () =>
     skillGroups.flatMap((g) => [
       { text: g.label.toUpperCase(), tone: "accent" },
@@ -82,7 +88,7 @@ const COMMANDS = {
           .filter(([, c]) => c.desc)
           .map(([name, c]) => "  " + name.padEnd(10) + c.desc),
         {
-          text: "tab completes · ↑/↓ history · esc closes",
+          text: "tab completes · ↑/↓ history · ctrl+l clears",
           tone: "dim",
         },
       ]),
@@ -92,7 +98,7 @@ const COMMANDS = {
     run: ([dir], env) => {
       if (dir && dir.replace(/\/$/, "") === "projects") return ok(projectList(env.cols));
       if (dir) return err(`ls: cannot access '${dir}': no such timeline`);
-      return ok(["about.txt  contact.txt  skills.txt  projects/  blogs/  resume.pdf"]);
+      return ok(["about.txt  experience.txt  contact.txt  skills.txt  projects/  blogs/  resume.pdf"]);
     },
   },
   cd: {
@@ -243,7 +249,10 @@ const COMMANDS = {
   },
   echo: { run: (args) => ok([args.join(" ")]) },
   clear: { desc: "clear the screen", run: () => ok([], [{ type: "clear" }]) },
-  exit: { desc: "close the TemPad", run: () => ok([], [{ type: "exit" }]) },
+  exit: {
+    desc: "leave the prompt",
+    run: () => ok([{ text: "The TemPad stays on. It's on display. Click to come back.", tone: "dim" }], [{ type: "exit" }]),
+  },
 
   // ── Lore (hidden from help) ──
   sudo: { run: () => err("Nice try, variant. Only He Who Remains has root.") },
