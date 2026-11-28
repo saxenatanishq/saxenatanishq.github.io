@@ -16,8 +16,8 @@ const Hero = () => (
           Tanishq Saxena<span className="hero-dot">.</span>
         </h1>
         <p className="hero-lead">
-          CS undergrad building low-latency systems in C++ and doing robotics
-          research at AGV. Incoming SWE intern at <strong>IMC Trading</strong>.
+          CS undergrad building projects, exploring new things and doing
+          robotics research at AGV. Incoming SWE intern at IMC Trading.
         </p>
         <div className="hero-actions">
           <a className="btn btn-primary" href="#projects">

@@ -11,7 +11,7 @@ const experience = [
     start: "May 2027",
     end: "Jul 2027",
     upcoming: true,
-    desc: "Incoming summer SWE intern at the global market-making firm.",
+    desc: "Incoming summer SWE intern at IMC Trading, Mumbai.",
   },
   {
     id: "agv",
@@ -20,8 +20,8 @@ const experience = [
     place: "IIT Kharagpur",
     start: "Apr 2025",
     end: "Present",
-    desc: "Robotics research on localization and planning for autonomous vehicles. Local INN came out of this work.",
-    tags: ["Robotics", "PyTorch"],
+    desc: "Robotics research on localization and planning for autonomous vehicles.",
+    tags: ["Robotics", "SLAM"],
   },
   {
     id: "codeclub",
@@ -30,8 +30,7 @@ const experience = [
     place: "IIT Kharagpur",
     start: "Mar 2025",
     end: "Present",
-    desc: "Competitive programming and software development with the campus coding club.",
-    tags: ["C++", "Algorithms"],
+    desc: "Departmental society of the Computer Science and Engineering department, IIT Kharagpur.",
   },
 ];
 

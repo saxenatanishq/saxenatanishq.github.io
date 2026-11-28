@@ -120,8 +120,7 @@ const Footer = () => {
         </p>
         <h2 className="footer-title">Let's talk across timelines.</h2>
         <p className="footer-text">
-          Internships, research or something you've built: email is the fastest
-          way to reach me.
+          Got something to say? Drop me an email.
         </p>
         <div className="footer-actions">
           <a className="btn btn-primary" href={"mailto:" + CONTACT.email}>
