@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import MissMinutes from "./MissMinutes";
+import { cachedJSON } from "../lib/cachedJSON";
+import { CONTACT } from "../data/profile";
 
 /**
  * TVA TemPad — wide landscape handheld in normal document flow.
@@ -28,12 +30,48 @@ const SCREENS = [
   ],
 ];
 
+// A 4th screen with live readings (Codeforces + GitHub), added once the
+// public APIs answer. The three screens above stay frozen on purpose.
+const fetchLiveScreen = () =>
+  Promise.allSettled([
+    cachedJSON(
+      `https://codeforces.com/api/user.info?handles=${CONTACT.codeforcesHandle}`
+    ),
+    cachedJSON(`https://api.github.com/users/${CONTACT.githubUser}`),
+  ]).then(([cf, gh]) => {
+    const u = cf.status === "fulfilled" ? cf.value.result[0] : null;
+    const g = gh.status === "fulfilled" ? gh.value : null;
+    if (!u && !g) return null;
+    return [
+      { label: "CODEFORCES", value: u ? u.rank.toUpperCase() : "—" },
+      { label: "RATING", value: u ? String(u.rating) : "—" },
+      { label: "PUBLIC REPOS", value: g ? String(g.public_repos) : "—" },
+      { label: "SIGNAL", value: "LIVE" },
+    ];
+  });
+
 const CYCLE_MS = 5500;
 const REFRESH_MS = 150;
 
 const TVA = () => {
   const [screen, setScreen] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [liveScreen, setLiveScreen] = useState(null);
+  const screens = liveScreen ? [...SCREENS, liveScreen] : SCREENS;
+  const countRef = useRef(screens.length);
+  countRef.current = screens.length;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchLiveScreen()
+      .then((live) => {
+        if (!cancelled && live) setLiveScreen(live);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia(
@@ -44,13 +82,13 @@ const TVA = () => {
 
     const cycle = setInterval(() => {
       if (reducedMotion) {
-        setScreen((s) => (s + 1) % SCREENS.length);
+        setScreen((s) => (s + 1) % countRef.current);
         return;
       }
 
       setRefreshing(true);
       refreshTimer = setTimeout(() => {
-        setScreen((s) => (s + 1) % SCREENS.length);
+        setScreen((s) => (s + 1) % countRef.current);
         setRefreshing(false);
         refreshTimer = null;
       }, REFRESH_MS);
@@ -82,7 +120,7 @@ const TVA = () => {
               <div className="tva-rule" />
 
               <dl className="tva-fields">
-                {SCREENS[screen].map((f) => (
+                {screens[screen % screens.length].map((f) => (
                   <div className="tva-field" key={f.label}>
                     <dt>{f.label}</dt>
                     <dd>{f.value}</dd>
