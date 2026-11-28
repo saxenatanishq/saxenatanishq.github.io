@@ -17,8 +17,9 @@ test("finds a project by name or alias", () => {
   });
 });
 
-test("classified question beats the project match", () => {
-  expect(reply("why is nova shell classified").text).toMatch(/sealed/);
+test("nova shell links its public repo", () => {
+  const chip = reply("tell me about nova shell").chips[0];
+  expect(chip.action.url).toBe("https://github.com/saxenatanishq/nova-shell");
 });
 
 test("projects intent scrolls to the section and offers each project", () => {

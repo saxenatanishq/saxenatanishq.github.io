@@ -13,7 +13,7 @@ const projects = [
       "Achieved sub-microsecond lexical parsing and O(1) LCP candidate resolution using std::string_view, std::span, and <charconv>.",
     ],
     tech: ["C++23", "Linux / POSIX", "Systems Programming"],
-    link: "",
+    link: "https://github.com/saxenatanishq/nova-shell",
     benchmarks: [
       { label: "lcp match", pct: 15, value: "116ns" },
       { label: "span split", pct: 29, value: "331ns" },

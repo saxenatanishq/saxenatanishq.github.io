@@ -16,9 +16,11 @@ test("cd emits navigation effects", () => {
   expect(run("cd nowhere").out[0].tone).toBe("err");
 });
 
-test("open refuses classified projects and opens linked ones", () => {
-  expect(run("open nova").effects).toEqual([]);
-  expect(run("open nova").out[0].text).toMatch(/sealed/);
+test("open opens a project's repo by alias or number", () => {
+  expect(run("open nova").effects[0]).toEqual({
+    type: "open",
+    url: "https://github.com/saxenatanishq/nova-shell",
+  });
   expect(run("open civix").effects[0]).toEqual({
     type: "open",
     url: "https://github.com/swrno/civix",

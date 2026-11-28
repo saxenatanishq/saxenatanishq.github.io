@@ -69,9 +69,7 @@ const repoStats = (url) => () =>
 const projectReply = (p) => ({
   text: `${p.heading} (${p.date}). ${p.desc} Built with ${p.tech.join(", ")}.`,
   chips: [
-    p.link
-      ? { label: "Open on GitHub", action: { type: "open", url: p.link } }
-      : { label: "Source? (classified)", ask: "why is nova shell classified" },
+    ...(p.link ? [{ label: "Open on GitHub", action: { type: "open", url: p.link } }] : []),
     { label: "Show it on the page", action: { type: "go", target: "projects" } },
     { label: "Other projects", ask: "projects" },
   ],
@@ -112,13 +110,6 @@ const INTENTS = [
     reply: () => ({
       ...projectReply(PROJECTS[0]),
       text: `Latest on his timeline is ${PROJECTS[0].heading}: ${PROJECTS[0].desc}`,
-    }),
-  },
-  {
-    keys: ["classified", "sealed", "private", "source"],
-    reply: () => ({
-      text: "Some case files are still sealed by the TVA, darlin'. Nova Shell's source isn't linked on the page yet. Ask Tanishq directly if you're curious!",
-      chips: [{ label: "Contact", ask: "contact" }],
     }),
   },
   {
@@ -254,9 +245,7 @@ export function reply(input) {
     PROJECTS.map((p) => ({ p, n: p.keys.filter((k) => words.includes(k)).length }))
       .filter((x) => x.n > 0)
       .sort((a, b) => b.n - a.n)[0]?.p;
-  // "why is nova shell classified" should hit the classified intent instead.
-  if (project && !words.some((w) => ["classified", "sealed", "private"].includes(w)))
-    return projectReply(project);
+  if (project) return projectReply(project);
 
   // 2. Best keyword intent.
   let best = null;
