@@ -16,7 +16,10 @@ body {
   color: var(--text, #111);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
+  /* 1.5, not 1.6: Tailwind's CDN Preflight used to load after this file and
+     reset body line-height to inherit (1.5). Kept so the layout is unchanged
+     now that the reset ships locally (src/preflight.css). */
+  line-height: 1.5;
 }
 
 a {
