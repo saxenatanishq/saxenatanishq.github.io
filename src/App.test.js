@@ -64,3 +64,11 @@ test("typing 'loki' toggles Variant mode and Miss Minutes reports it", () => {
   "loki".split("").forEach((key) => fireEvent.keyDown(document.body, { key }));
   expect(document.documentElement.hasAttribute("data-variant")).toBe(false);
 });
+
+test("the TemPad's Settings app switches Variant mode; the header pill switches back", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Settings: switch TVA / Variant mode" }));
+  expect(document.documentElement.getAttribute("data-variant")).toBe("loki");
+  fireEvent.click(screen.getByRole("button", { name: "Variant mode is on. Switch back to TVA" }));
+  expect(document.documentElement.hasAttribute("data-variant")).toBe(false);
+});

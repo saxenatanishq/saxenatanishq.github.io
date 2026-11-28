@@ -23,6 +23,7 @@
   --accent-soft: rgba(194, 65, 12, 0.08);
   --accent-line: rgba(194, 65, 12, 0.35);
   --on-accent: #ffffff;
+  --gold: var(--accent);
   --danger: #b91c1c;
   --ok: #15803d;
 
@@ -80,20 +81,127 @@
   --term-bar: #161310;
 }
 
-/* Variant mode (easter egg, src/easterEggs.js): Loki green accent. */
+/* Variant mode (Konami / typing "loki" / `theme variant` / TemPad
+   Settings): the whole palette goes Loki: green-black or pale green
+   surfaces, green accent, gold details. Set by setVariant() in theme.js. */
 :root[data-variant="loki"] {
-  --accent: #2f7d32;
-  --accent-soft: rgba(47, 125, 50, 0.08);
-  --accent-line: rgba(47, 125, 50, 0.35);
-  --tl-branch: rgba(47, 125, 50, 0.55);
-  --term-accent: #6fcf73;
+  --bg: #eef3ea;
+  --bg-elev: #fbfdf8;
+  --surface: #e1eadb;
+  --border: #cfdcc6;
+  --border-strong: #b3c6a7;
+
+  --text: #0e1f12;
+  --text-body: #28392b;
+  --text-secondary: #485d4a;
+  --text-muted: #6f846f;
+
+  --accent: #1d7a35;
+  --accent-soft: rgba(29, 122, 53, 0.1);
+  --accent-line: rgba(29, 122, 53, 0.38);
+  --on-accent: #ffffff;
+  --gold: #a87b00;
+
+  --grid-dot: rgba(14, 31, 18, 0.11);
+  --tl-main: #a6b99c;
+  --tl-branch: rgba(168, 123, 0, 0.65);
+
+  --term-bg: #04110a;
+  --term-bar: #071a0f;
+  --term-border: #173322;
+  --term-text: #e6f2e3;
+  --term-dim: #7f9a83;
+  --term-accent: #7ee06f;
 }
 
 :root[data-theme="dark"][data-variant="loki"] {
-  --accent: #6fcf73;
-  --accent-soft: rgba(111, 207, 115, 0.1);
-  --accent-line: rgba(111, 207, 115, 0.4);
-  --tl-branch: rgba(111, 207, 115, 0.6);
+  --bg: #040c07;
+  --bg-elev: #09160e;
+  --surface: #0f2015;
+  --border: #16301e;
+  --border-strong: #24452f;
+
+  --text: #eef6ea;
+  --text-body: #c4d4c2;
+  --text-secondary: #98b096;
+  --text-muted: #6a836c;
+
+  --accent: #5fd36b;
+  --accent-soft: rgba(95, 211, 107, 0.1);
+  --accent-line: rgba(95, 211, 107, 0.4);
+  --on-accent: #04110a;
+  --gold: #e3b341;
+
+  --grid-dot: rgba(200, 240, 200, 0.08);
+  --tl-main: #284633;
+  --tl-branch: rgba(227, 179, 65, 0.7);
+}
+
+/* Gold details in Variant mode (they follow the accent otherwise). */
+:root[data-variant="loki"] .hero-dot,
+:root[data-variant="loki"] .brand-dot,
+:root[data-variant="loki"] .pcard-case,
+:root[data-variant="loki"] .section-num {
+  color: var(--gold);
+}
+
+:root[data-variant="loki"] .hero-badge-dot {
+  background: var(--gold);
+}
+
+:root[data-variant="loki"] .hero::after {
+  background:
+    radial-gradient(600px 320px at 15% 20%, var(--accent-soft), transparent 70%),
+    radial-gradient(500px 300px at 85% 70%, rgba(227, 179, 65, 0.08), transparent 70%);
+}
+
+:root[data-variant="loki"] .xp-badge {
+  color: var(--gold);
+  background: rgba(227, 179, 65, 0.12);
+}
+
+/* The switch itself: a brief green pulse over the page. */
+html.nexus-shift body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 40%, rgba(95, 211, 107, 0.35), rgba(95, 211, 107, 0.08) 60%);
+  animation: nexus-pulse 0.7s ease-out forwards;
+}
+
+html.nexus-shift.nexus-off body::after {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 122, 26, 0.3), rgba(255, 122, 26, 0.06) 60%);
+}
+
+@keyframes nexus-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Header pill shown while Variant mode is on; clicking it switches back. */
+.variant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 6px;
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--gold);
+  background: rgba(227, 179, 65, 0.1);
+  border: 1px solid rgba(227, 179, 65, 0.4);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.variant-pill:hover {
+  border-color: var(--gold);
 }
 
 /* Subtle color fade while the theme switches — only applied for ~300ms
@@ -1728,6 +1836,11 @@ html.theme-transition *::after {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  html.nexus-shift body::after {
+    animation: none;
+    opacity: 0;
   }
 
   .fade-in,

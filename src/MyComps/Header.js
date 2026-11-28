@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { THEME_EVENT, applyTheme, getTheme } from "../theme";
+import { THEME_EVENT, VARIANT_EVENT, applyTheme, getTheme, isVariant } from "../theme";
+import { toggleNexusEvent } from "../easterEggs";
 import { RESUME_URL } from "../data/profile";
 
 const LINKS = [
@@ -13,12 +14,19 @@ const LINKS = [
 const Header = () => {
   const [theme, setTheme] = useState(getTheme);
   const [scrolled, setScrolled] = useState(false);
+  const [variant, setVariantOn] = useState(isVariant);
 
   // Stay in sync when something else (e.g. the terminal) switches theme.
   useEffect(() => {
     const onThemeChange = (e) => setTheme(e.detail);
     window.addEventListener(THEME_EVENT, onThemeChange);
     return () => window.removeEventListener(THEME_EVENT, onThemeChange);
+  }, []);
+
+  useEffect(() => {
+    const onVariant = (e) => setVariantOn(e.detail);
+    window.addEventListener(VARIANT_EVENT, onVariant);
+    return () => window.removeEventListener(VARIANT_EVENT, onVariant);
   }, []);
 
   // A hairline under the header once the page scrolls.
@@ -42,6 +50,17 @@ const Header = () => {
           Tanishq Saxena<span className="brand-dot">.</span>
         </a>
         <nav className="nav" aria-label="Main">
+          {variant && (
+            <button
+              type="button"
+              className="variant-pill"
+              onClick={toggleNexusEvent}
+              aria-label="Variant mode is on. Switch back to TVA"
+              title="Variant mode is on. Click to restore the TVA timeline."
+            >
+              Variant <span aria-hidden="true">×</span>
+            </button>
+          )}
           {LINKS.map((l) => (
             <a
               key={l.href}

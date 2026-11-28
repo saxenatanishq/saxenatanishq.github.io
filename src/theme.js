@@ -14,13 +14,37 @@ export const getTheme = () =>
 export const isVariant = () =>
   document.documentElement.getAttribute("data-variant") === "loki";
 
-export function setVariant(on) {
-  const root = document.documentElement;
-  if (on) root.setAttribute("data-variant", "loki");
-  else root.removeAttribute("data-variant");
-}
+export const VARIANT_EVENT = "site:variantchange";
 
 let transitionTimer = null;
+let shiftTimer = null;
+
+// Cross-fade colors for ~300ms (used by both switches).
+const fadeColors = (root) => {
+  root.classList.add("theme-transition");
+  window.clearTimeout(transitionTimer);
+  transitionTimer = window.setTimeout(() => {
+    root.classList.remove("theme-transition");
+  }, 300);
+};
+
+export function setVariant(on) {
+  const root = document.documentElement;
+  if (on === isVariant()) return;
+  if (on) root.setAttribute("data-variant", "loki");
+  else root.removeAttribute("data-variant");
+
+  fadeColors(root);
+  // A brief pulse over the page (green in, orange out). See App.css.
+  root.classList.remove("nexus-shift", "nexus-off");
+  void root.offsetWidth; // restart the animation
+  root.classList.add("nexus-shift");
+  if (!on) root.classList.add("nexus-off");
+  window.clearTimeout(shiftTimer);
+  shiftTimer = window.setTimeout(() => root.classList.remove("nexus-shift", "nexus-off"), 700);
+
+  window.dispatchEvent(new CustomEvent(VARIANT_EVENT, { detail: on }));
+}
 
 export function applyTheme(next) {
   const root = document.documentElement;
@@ -32,11 +56,7 @@ export function applyTheme(next) {
   }
 
   // Brief, subtle color fade while the theme switches.
-  root.classList.add("theme-transition");
-  window.clearTimeout(transitionTimer);
-  transitionTimer = window.setTimeout(() => {
-    root.classList.remove("theme-transition");
-  }, 300);
+  fadeColors(root);
 
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
 }
