@@ -1,0 +1,353 @@
+/* ─── TVA TemPad — CSS 3D handheld (TemPad.js) ─────────
+   Sizes are in cqw (percent of the TemPad's own width) so the whole device
+   scales as one object. --tx / --ty (-1…1) come from the pointer.
+   3D chain: .tempad (perspective) > .tp-float (idle bob) > .tp-device
+   (tilt) > .tp-layer × N (thickness) + .tp-body (front face). */
+
+.tempad {
+  --tp-c: #ff8a1f; /* screen ink */
+  --tp-c-dim: rgba(255, 138, 31, 0.6);
+  --tp-grid: rgba(255, 138, 31, 0.11);
+  --tp-screen: #130900;
+  --tp-ink: #130900; /* text on a lit (selected) app */
+  --tp-glow: rgba(255, 138, 31, 0.45);
+  --tp-r: 5cqw;
+
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 4% 0 6%;
+  perspective: 1100px;
+}
+
+.tp-float {
+  transform-style: preserve-3d;
+  animation: tp-float 6s ease-in-out infinite;
+}
+
+@keyframes tp-float {
+  0%,
+  100% {
+    transform: translateY(0) rotateZ(-0.6deg);
+  }
+  50% {
+    transform: translateY(-8px) rotateZ(0.6deg);
+  }
+}
+
+.tp-device {
+  --tx: 0;
+  --ty: 0;
+  position: relative;
+  aspect-ratio: 1.9 / 1;
+  transform-style: preserve-3d;
+  /* A slight resting angle so the thickness shows, plus the pointer tilt. */
+  transform: rotateY(calc(-12deg + var(--tx) * 20deg))
+    rotateX(calc(7deg - var(--ty) * 16deg));
+  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tp-device.is-tilting {
+  transition: transform 0.12s ease-out;
+}
+
+/* Thickness: copies of the outline stepped back in z. */
+.tp-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--tp-r);
+  background: linear-gradient(to bottom, #6e7277, #33363a);
+  transform: translateZ(calc(var(--z) * -1.5px));
+}
+
+/* Soft contact shadow under the device. */
+.tp-shadow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -12%;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45), transparent 70%);
+  filter: blur(6px);
+  transform: translateZ(-40px) translateX(calc(var(--tx) * -18px));
+}
+
+.tp-body {
+  position: absolute;
+  inset: 0;
+  padding: 3.6cqw 4cqw 3.6cqw 7.2cqw;
+  border-radius: var(--tp-r);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(155deg, #b3b7bc 0%, #81868c 28%, #5f6368 62%, #8a8f95 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  transform: translateZ(0.5px);
+}
+
+.tp-screw {
+  position: absolute;
+  width: 1.5cqw;
+  height: 1.5cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #d9dcdf, #55595e 70%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.tp-screw--tl {
+  top: 1.6cqw;
+  left: 1.8cqw;
+}
+
+.tp-screw--tr {
+  top: 1.6cqw;
+  right: 1.8cqw;
+}
+
+.tp-screw--bl {
+  bottom: 1.6cqw;
+  left: 1.8cqw;
+}
+
+.tp-screw--br {
+  bottom: 1.6cqw;
+  right: 1.8cqw;
+}
+
+/* Ridged grip on the left edge. */
+.tp-grip {
+  position: absolute;
+  top: 26%;
+  bottom: 26%;
+  left: 2.3cqw;
+  width: 2.4cqw;
+  border-radius: 1cqw;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.4) 0 1px,
+    rgba(255, 255, 255, 0.2) 1px 2px,
+    transparent 2px 5px
+  );
+}
+
+.tp-screen {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2.4cqw minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: 2.4cqw;
+  height: 100%;
+  padding: 3cqw 3.2cqw 2.4cqw 2.6cqw;
+  overflow: hidden;
+  font-family: "VT323", "IBM Plex Mono", monospace;
+  line-height: 1;
+  color: var(--tp-c);
+  text-shadow: 0 0 6px var(--tp-glow);
+  border-radius: 2.2cqw;
+  background-color: var(--tp-screen);
+  background-image:
+    linear-gradient(var(--tp-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tp-grid) 1px, transparent 1px);
+  background-size: 3.6cqw 3.6cqw;
+  box-shadow:
+    inset 0 0 0 0.5cqw #1a1b1d,
+    inset 0 0 6cqw rgba(255, 138, 31, 0.14),
+    0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+/* The bright frame line just inside the glass. */
+.tp-screen::before {
+  content: "";
+  position: absolute;
+  inset: 1.3cqw;
+  border: 0.35cqw solid var(--tp-c-dim);
+  border-radius: 1.2cqw;
+  pointer-events: none;
+}
+
+.tp-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.2cqw;
+}
+
+.tp-rail i {
+  width: 1.8cqw;
+  height: 1.8cqw;
+  border: 0.3cqw solid var(--tp-c-dim);
+  border-radius: 50%;
+}
+
+.tp-rail i:nth-child(2n) {
+  border-radius: 0.3cqw;
+}
+
+.tp-apps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 1.2cqw;
+}
+
+.tp-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  padding: 1cqw 0.4cqw;
+  font: inherit;
+  font-size: 2.4cqw;
+  letter-spacing: 0.04em;
+  color: inherit;
+  text-shadow: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0.8cqw;
+  cursor: pointer;
+}
+
+.tp-app svg {
+  width: 9cqw;
+  height: 9cqw;
+  filter: drop-shadow(0 0 3px var(--tp-glow));
+}
+
+.tp-app span {
+  white-space: nowrap;
+}
+
+/* Hover = the selected program, lit up like the real menu. */
+.tp-app:hover,
+.tp-app:focus-visible {
+  color: var(--tp-ink);
+  text-shadow: none;
+  background: var(--tp-c);
+  outline: none;
+}
+
+.tp-app:hover svg,
+.tp-app:focus-visible svg {
+  filter: none;
+}
+
+.tp-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.tp-title {
+  font-size: 4.2cqw;
+  letter-spacing: 0.04em;
+}
+
+.tp-sub {
+  margin: 0.6cqw 0 1.6cqw;
+  font-size: 3cqw;
+  color: var(--tp-c-dim);
+}
+
+.tp-fields {
+  display: grid;
+  gap: 1.2cqw;
+  animation: tp-flick 0.35s steps(3, end);
+}
+
+.tp-field dt {
+  font-size: 2.3cqw;
+  color: var(--tp-c-dim);
+}
+
+.tp-field dd {
+  margin: 0.2cqw 0 0;
+  font-size: 3.5cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes tp-flick {
+  0% {
+    opacity: 0.2;
+  }
+  60% {
+    opacity: 0.7;
+  }
+}
+
+.tp-foot {
+  grid-column: 2 / 4;
+  align-self: end;
+  font-size: 2.5cqw;
+  color: var(--tp-c-dim);
+}
+
+.tp-logo {
+  position: absolute;
+  right: 3.4cqw;
+  bottom: 2.6cqw;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 5.6cqw;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+/* Glass glare that slides opposite the tilt. */
+.tp-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at calc(50% - var(--tx) * 45%) calc(40% - var(--ty) * 45%),
+      rgba(255, 255, 255, 0.14),
+      transparent 45%
+    ),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.07) 0%, transparent 38%);
+}
+
+/* Variant mode: the TemPad turns Loki green. */
+:root[data-variant="loki"] .tempad {
+  --tp-c: #8ce36e;
+  --tp-c-dim: rgba(140, 227, 110, 0.6);
+  --tp-grid: rgba(140, 227, 110, 0.11);
+  --tp-screen: #031006;
+  --tp-ink: #031006;
+  --tp-glow: rgba(140, 227, 110, 0.45);
+}
+
+:root[data-variant="loki"] .tp-screen {
+  box-shadow:
+    inset 0 0 0 0.5cqw #1a1b1d,
+    inset 0 0 6cqw rgba(140, 227, 110, 0.14),
+    0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+@media (hover: none) {
+  .tp-device {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-float,
+  .tp-fields {
+    animation: none;
+  }
+
+  .tp-device,
+  .tp-device.is-tilting {
+    transform: rotateY(-12deg) rotateX(7deg);
+    transition: none;
+  }
+}

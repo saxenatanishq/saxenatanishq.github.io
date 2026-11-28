@@ -1,7 +1,7 @@
 import React from "react";
 import { ABOUT, FACTS } from "../data/profile";
 import SectionHead from "./SectionHead";
-import TVA from "./TVA";
+import TemPad from "./TemPad";
 
 const About = () => (
   <section id="about" className="section fade-in">
@@ -22,7 +22,7 @@ const About = () => (
           ))}
         </dl>
       </div>
-      <TVA />
+      <TemPad />
     </div>
   </section>
 );

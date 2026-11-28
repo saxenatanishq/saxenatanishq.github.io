@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import "./styles/tva.css";
+import "./styles/tempad.css";
 import "./styles/missMinutes.css";
 import "./App.css";
 import Header from "./MyComps/Header";
