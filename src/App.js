@@ -6,7 +6,6 @@ import Body from "./MyComps/Body";
 import BlogsPage from "./MyComps/BlogsPage";
 import Terminal from "./MyComps/Terminal";
 import MissMinutesChat from "./MyComps/MissMinutesChat";
-import ScrollProgress from "./MyComps/ScrollProgress";
 import { useEasterEggs } from "./easterEggs";
 
 // Hash-based routes (e.g. /#/blogs) — works on refresh anywhere, including
@@ -65,7 +64,6 @@ function App() {
 
   return (
     <div className="page-shell">
-      <ScrollProgress />
       <Header />
       {route === "blogs" ? <BlogsPage /> : <Body />}
       <Footer />

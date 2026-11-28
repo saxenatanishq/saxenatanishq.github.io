@@ -2479,16 +2479,3 @@ html.theme-transition *::after {
   }
 }
 
-/* ─── Scroll progress line (ScrollProgress.js) ────────── */
-.scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  z-index: 950;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-  pointer-events: none;
-}
