@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { complete, run } from "../terminal/commands";
 import { TERMINAL_OPEN_EVENT } from "../terminal/events";
 import { applyTheme, getTheme, setVariant } from "../theme";
@@ -6,21 +6,18 @@ import { goTo } from "../navigation";
 import { openMissMinutes } from "../missMinutes/events";
 
 /**
- * TemPad Terminal: a plain pseudo shell that overlays the page.
- * Opens with ` or Ctrl/⌘+K (or the header >_ button), closes with Esc.
- * Command logic lives in src/terminal/commands.js; this file only renders
- * output and performs the side effects commands ask for.
+ * TemPad Terminal: a pseudo shell that lives in the hero, always on.
+ * On load it types `neofetch` by itself (skipped for reduced motion, where
+ * the output just appears). ` or Ctrl/⌘+K anywhere jumps here (see
+ * openTerminal). Command logic lives in src/terminal/commands.js; this file
+ * renders output and performs the side effects commands ask for.
  */
 
 const PROMPT = "variant@tva:~$";
+const DEMO = "neofetch";
+const SUGGESTIONS = ["help", "projects", "cd experience", "cat contact.txt", "ask hi"];
 
-const BANNER = [
-  { text: "TemPad OS v3000 · type `help` to begin", tone: "dim" },
-];
-
-const isTypingTarget = (el) =>
-  el &&
-  (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+const BANNER = [{ text: "TemPad OS v3000 · type `help` or tap a command below", tone: "dim" }];
 
 // How many monospace characters fit on one output line right now.
 const measureCols = (el) => {
@@ -55,7 +52,6 @@ const Line = ({ line }) => {
 };
 
 const Terminal = () => {
-  const [open, setOpen] = useState(false);
   const [lines, setLines] = useState(BANNER);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -63,76 +59,40 @@ const Terminal = () => {
   const histIdx = useRef(0);
   const inputRef = useRef(null);
   const outputRef = useRef(null);
-  const lastFocus = useRef(null);
+  const winRef = useRef(null);
+  const demoTimer = useRef(null);
 
-  const close = useCallback(() => setOpen(false), []);
+  const stopDemo = () => {
+    if (demoTimer.current) {
+      window.clearTimeout(demoTimer.current);
+      demoTimer.current = null;
+      setInput("");
+    }
+  };
 
-  // Global shortcuts + the open event from other components.
-  useEffect(() => {
-    const onKey = (e) => {
-      const toggleKey =
-        (e.key === "k" && (e.ctrlKey || e.metaKey)) ||
-        (e.key === "`" && !e.ctrlKey && !e.metaKey && !e.altKey);
-      if (toggleKey && (e.key !== "`" || !isTypingTarget(e.target) || open)) {
-        e.preventDefault();
-        setOpen((o) => !o);
-      } else if (e.key === "Escape" && open) {
-        setOpen(false);
-      }
-    };
-    const onOpen = () => setOpen(true);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener(TERMINAL_OPEN_EVENT, onOpen);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener(TERMINAL_OPEN_EVENT, onOpen);
-    };
-  }, [open]);
+  const focusPrompt = () => {
+    if (inputRef.current) inputRef.current.focus({ preventScroll: true });
+  };
 
-  // Focus management + scroll lock while open.
-  useEffect(() => {
-    if (!open) return undefined;
-    lastFocus.current = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    inputRef.current && inputRef.current.focus();
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      const el = lastFocus.current;
-      if (el && typeof el.focus === "function") el.focus();
-    };
-  }, [open]);
-
-  // Keep the newest output in view.
+  // Keep the newest output in view (scrolls the output box, not the page).
   useEffect(() => {
     const el = outputRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [lines, open]);
+  }, [lines]);
 
   const perform = (effects) => {
     effects.forEach((fx) => {
       if (fx.type === "clear") setLines([]);
-      else if (fx.type === "exit") setOpen(false);
+      else if (fx.type === "exit") inputRef.current && inputRef.current.blur();
       else if (fx.type === "theme") applyTheme(fx.value);
       else if (fx.type === "variant") setVariant(fx.on);
       else if (fx.type === "open") window.open(fx.url, "_blank", "noopener");
-      else if (fx.type === "ask") {
-        setOpen(false);
-        openMissMinutes(fx.text);
-      }
-      else if (fx.type === "go") {
-        // Let the message render for a beat, then step through the door.
-        window.setTimeout(() => {
-          setOpen(false);
-          goTo(fx.target);
-        }, 350);
-      }
+      else if (fx.type === "ask") openMissMinutes(fx.text);
+      else if (fx.type === "go") window.setTimeout(() => goTo(fx.target), 250);
     });
   };
 
-  const submit = async () => {
-    const cmd = input;
-    setInput("");
+  const execute = async (cmd) => {
     const echo = { text: PROMPT + " " + cmd, tone: "cmd" };
     if (!cmd.trim()) {
       setLines((l) => [...l, echo]);
@@ -156,6 +116,51 @@ const Terminal = () => {
       setLines((l) => [...l, echo, ...result.out]);
     }
     perform(result.effects);
+  };
+
+  // Effects below run once; they reach the latest helpers through this ref.
+  const api = useRef(null);
+  api.current = { execute, stopDemo, focusPrompt };
+
+  // Jump here when asked (` / Ctrl+K, Miss Minutes, …).
+  useEffect(() => {
+    const onOpen = () => {
+      api.current.stopDemo();
+      if (winRef.current) winRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+      api.current.focusPrompt();
+    };
+    window.addEventListener(TERMINAL_OPEN_EVENT, onOpen);
+    return () => window.removeEventListener(TERMINAL_OPEN_EVENT, onOpen);
+  }, []);
+
+  // Self-typing demo, once per page load.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      api.current.execute(DEMO);
+      return undefined;
+    }
+    let i = 0;
+    const type = () => {
+      i += 1;
+      setInput(DEMO.slice(0, i));
+      if (i < DEMO.length) {
+        demoTimer.current = window.setTimeout(type, 80);
+      } else {
+        demoTimer.current = window.setTimeout(() => {
+          demoTimer.current = null;
+          setInput("");
+          api.current.execute(DEMO);
+        }, 380);
+      }
+    };
+    demoTimer.current = window.setTimeout(type, 900);
+    return () => window.clearTimeout(demoTimer.current);
+  }, []);
+
+  const submit = () => {
+    const cmd = input;
+    setInput("");
+    execute(cmd);
   };
 
   const onKeyDown = (e) => {
@@ -191,54 +196,62 @@ const Terminal = () => {
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="term-backdrop" onMouseDown={close}>
-      <div
-        className="term-window"
-        role="dialog"
-        aria-modal="true"
-        aria-label="TemPad terminal"
-        onMouseDown={(e) => e.stopPropagation()}
-        onClick={() => {
-          // Clicking the screen focuses the prompt, unless text is selected.
-          if (!window.getSelection().toString()) inputRef.current.focus();
-        }}
-      >
-        <div className="term-titlebar">
-          <span>tempad — terminal</span>
+    <div
+      className="term"
+      ref={winRef}
+      onClick={() => {
+        // Clicking the screen focuses the prompt, unless text is selected.
+        if (!window.getSelection().toString()) focusPrompt();
+      }}
+    >
+      <div className="term-bar">
+        <span className="term-dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
+        <span className="term-title">tempad — terminal</span>
+        <span className="term-kbd" aria-hidden="true">
+          ` / ctrl k
+        </span>
+      </div>
+      <div className="term-output" ref={outputRef} aria-live="polite">
+        {lines.map((line, i) => (
+          <Line key={i} line={line} />
+        ))}
+        <label className="term-prompt">
+          <span className="term-ps1">{PROMPT}</span>
+          <input
+            ref={inputRef}
+            className="term-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={onKeyDown}
+            onFocus={stopDemo}
+            spellCheck={false}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            aria-label="Terminal command"
+          />
+        </label>
+      </div>
+      <div className="term-suggest" aria-label="Try a command">
+        {SUGGESTIONS.map((s) => (
           <button
+            key={s}
             type="button"
-            className="term-close"
-            onClick={close}
-            aria-label="Close terminal"
+            className="term-chip"
+            onClick={(e) => {
+              e.stopPropagation();
+              stopDemo();
+              execute(s);
+            }}
           >
-            esc
+            {s}
           </button>
-        </div>
-        <div className="term-screen">
-          <div className="term-output" ref={outputRef} aria-live="polite">
-            {lines.map((line, i) => (
-              <Line key={i} line={line} />
-            ))}
-            <label className="term-prompt">
-              <span className="term-ps1">{PROMPT}</span>
-              <input
-                ref={inputRef}
-                className="term-input"
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={onKeyDown}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoComplete="off"
-                autoCorrect="off"
-                aria-label="Terminal command"
-              />
-            </label>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );

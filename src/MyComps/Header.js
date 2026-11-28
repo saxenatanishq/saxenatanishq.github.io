@@ -1,9 +1,18 @@
 import React, { useEffect, useState } from "react";
 import { THEME_EVENT, applyTheme, getTheme } from "../theme";
-import { openTerminal } from "../terminal/events";
+import { RESUME_URL } from "../data/profile";
+
+const LINKS = [
+  { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience", wide: true },
+  { href: "#projects", label: "Projects" },
+  { href: "#skills", label: "Skills", wide: true },
+  { href: "#/blogs", label: "Blogs" },
+];
 
 const Header = () => {
   const [theme, setTheme] = useState(getTheme);
+  const [scrolled, setScrolled] = useState(false);
 
   // Stay in sync when something else (e.g. the terminal) switches theme.
   useEffect(() => {
@@ -12,53 +21,46 @@ const Header = () => {
     return () => window.removeEventListener(THEME_EVENT, onThemeChange);
   }, []);
 
-  const toggleTheme = () => applyTheme(theme === "dark" ? "light" : "dark");
+  // A hairline under the header once the page scrolls.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isDark = theme === "dark";
 
   return (
-    <header className="header">
-      <div className="container">
-        <div className="header-inner">
-          <span className="header-name">Tanishq Saxena</span>
-          <nav className="header-nav">
-            <a href="#about">About</a>
-            <a href="#projects">Projects</a>
-            <a href="#skills">Skills</a>
-            <a href="#/blogs">Blogs</a>
-            <a
-              href="https://saxenatanishq.github.io/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-resume"
-            >
-              Resume
+    <header className={"header" + (scrolled ? " is-scrolled" : "")}>
+      <div className="container header-inner">
+        <a href="#/" className="brand" onClick={(e) => {
+          e.preventDefault();
+          if (window.location.hash.startsWith("#/")) window.location.hash = "";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}>
+          <span className="brand-mark" aria-hidden="true">TS</span>
+          <span className="brand-name">Tanishq Saxena</span>
+        </a>
+        <nav className="nav" aria-label="Main">
+          {LINKS.map((l) => (
+            <a key={l.href} href={l.href} className={l.wide ? "nav-wide" : undefined}>
+              {l.label}
             </a>
-            <button
-              type="button"
-              className="theme-toggle terminal-toggle"
-              onClick={openTerminal}
-              aria-label="Open TemPad terminal"
-              title="Open TemPad terminal (` or Ctrl+K)"
-            >
-              <span aria-hidden="true">&gt;_</span>
-            </button>
-            <button
-              type="button"
-              className="theme-toggle"
-              onClick={toggleTheme}
-              aria-label={
-                isDark ? "Switch to light mode" : "Switch to dark mode"
-              }
-              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              <i
-                className={isDark ? "fa-solid fa-moon" : "fa-solid fa-sun"}
-                aria-hidden="true"
-              />
-            </button>
-          </nav>
-        </div>
+          ))}
+          <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="nav-resume">
+            Resume
+          </a>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => applyTheme(isDark ? "light" : "dark")}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+          >
+            <i className={isDark ? "fa-solid fa-moon" : "fa-solid fa-sun"} aria-hidden="true" />
+          </button>
+        </nav>
       </div>
     </header>
   );

@@ -1,11 +1,12 @@
 import React, { useEffect } from "react";
-import NameAnimation from "./NameAnimation";
+import Hero from "./Hero";
 import About from "./About";
+import Experience from "./Experience";
 import Projects from "./Projects";
 import Skills from "./Skills";
 
 const Body = () => {
-  // Intersection observer for fade-in sections
+  // Reveal sections as they scroll into view.
   useEffect(() => {
     const els = document.querySelectorAll(".fade-in");
     const observer = new IntersectionObserver(
@@ -20,14 +21,15 @@ const Body = () => {
       { threshold: 0.08 }
     );
     els.forEach((el) => observer.observe(el));
-    return () => els.forEach((el) => observer.unobserve(el));
+    return () => observer.disconnect();
   }, []);
 
   return (
     <main className="main">
-      <NameAnimation />
+      <Hero />
       <div className="container">
         <About />
+        <Experience />
         <Projects />
         <Skills />
       </div>

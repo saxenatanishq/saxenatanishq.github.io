@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
+import "./styles/tva.css";
+import "./styles/missMinutes.css";
 import "./App.css";
 import Header from "./MyComps/Header";
 import Footer from "./MyComps/Footer";
 import Body from "./MyComps/Body";
 import BlogsPage from "./MyComps/BlogsPage";
-import Terminal from "./MyComps/Terminal";
 import MissMinutesChat from "./MyComps/MissMinutesChat";
 import { useEasterEggs } from "./easterEggs";
+import { onTerminalShortcut } from "./terminal/events";
 
 // Hash-based routes (e.g. /#/blogs) — works on refresh anywhere, including
 // GitHub Pages, without a router dependency. Bare hashes (#about, #projects,
@@ -30,6 +32,12 @@ function App() {
   const [route, setRoute] = useState(getRoute);
   const prevRoute = useRef(route);
   useEasterEggs();
+
+  // ` or Ctrl/⌘+K jumps to the TemPad terminal from anywhere.
+  useEffect(() => {
+    window.addEventListener("keydown", onTerminalShortcut);
+    return () => window.removeEventListener("keydown", onTerminalShortcut);
+  }, []);
 
   useEffect(() => {
     const onHashChange = () => setRoute(getRoute());
@@ -67,7 +75,6 @@ function App() {
       <Header />
       {route === "blogs" ? <BlogsPage /> : <Body />}
       <Footer />
-      <Terminal />
       <MissMinutesChat />
     </div>
   );

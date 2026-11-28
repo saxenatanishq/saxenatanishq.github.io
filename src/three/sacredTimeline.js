@@ -29,7 +29,7 @@ const accent = () =>
 const mainAt = (u, t) => {
   const x = -22 + 62 * u;
   const z = 2 - 22 * u;
-  const y = -2.5 + 1.1 * u + Math.sin(u * 9 + t * 0.45) * 0.3 + Math.sin(u * 23 - t * 0.3) * 0.06;
+  const y = -4.4 + 1.5 * u + Math.sin(u * 9 + t * 0.45) * 0.3 + Math.sin(u * 23 - t * 0.3) * 0.06;
   return [x, y, z];
 };
 
