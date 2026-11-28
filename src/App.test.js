@@ -47,3 +47,14 @@ test("typing a command prints its output", () => {
     screen.getByText(/third-year CSE undergrad/, { selector: ".term-line" })
   ).toBeInTheDocument();
 });
+
+test("clicking Miss Minutes opens her chat and she answers", () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: "Talk to Miss Minutes" }));
+  const input = screen.getByRole("textbox", { name: "Ask Miss Minutes" });
+  fireEvent.change(input, { target: { value: "where does he study?" } });
+  fireEvent.submit(input);
+  expect(
+    screen.getByText(/Computer Science undergrad at IIT Kharagpur/, { selector: ".mmc-msg" })
+  ).toBeInTheDocument();
+});

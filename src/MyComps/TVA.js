@@ -4,7 +4,8 @@ import MissMinutes from "./MissMinutes";
 /**
  * TVA TemPad — wide landscape handheld in normal document flow.
  * Cycles 3 variant-file screens every ~5.5s with a brief CRT refresh.
- * Decorative only (aria-hidden). Respects prefers-reduced-motion.
+ * The screen is decorative (aria-hidden); Miss Minutes beside it is a
+ * button that opens her chat. Respects prefers-reduced-motion.
  */
 const SCREENS = [
   [
@@ -62,8 +63,8 @@ const TVA = () => {
   }, []);
 
   return (
-    <aside className="tva-tempad" aria-hidden="true">
-      <div className="tva-shell">
+    <aside className="tva-tempad">
+      <div className="tva-shell" aria-hidden="true">
         <div className="tva-bezel">
           <div className="tva-screen">
             <div className="tva-screen-glow" />

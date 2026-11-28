@@ -1,17 +1,34 @@
 import React from "react";
+import { openMissMinutes } from "../missMinutes/events";
 
 /**
  * Miss Minutes — the clock-face character from the provided vanilla HTML/CSS
  * implementation, translated 1:1 into React markup (class names namespaced
  * with `mm-`). Pure CSS drawing + keyframe animation, no images/dependencies.
  * Placement/scale live in App.css (.tva-mm) so she floats beside the TemPad.
- * Decorative only — the parent <aside> is aria-hidden.
+ * Clicking her opens her chat (MissMinutesChat). The drawing itself is
+ * aria-hidden; the wrapper is the accessible button.
  */
 const SECOND_MARKS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 
+const onKeyDown = (e) => {
+  if (e.key === "Enter" || e.key === " ") {
+    e.preventDefault();
+    openMissMinutes();
+  }
+};
+
 const MissMinutes = () => (
-  <div className="tva-mm">
-    <div className="mm-c">
+  <div
+    className="tva-mm"
+    role="button"
+    tabIndex={0}
+    aria-label="Talk to Miss Minutes"
+    title="Talk to Miss Minutes"
+    onClick={() => openMissMinutes()}
+    onKeyDown={onKeyDown}
+  >
+    <div className="mm-c" aria-hidden="true">
       {/* <h1 className="mm-title">{"HEY Y'ALL!"}</h1> */}
 
       <div className="mm-face">

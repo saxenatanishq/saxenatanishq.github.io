@@ -5,6 +5,7 @@ import Footer from "./MyComps/Footer";
 import Body from "./MyComps/Body";
 import BlogsPage from "./MyComps/BlogsPage";
 import Terminal from "./MyComps/Terminal";
+import MissMinutesChat from "./MyComps/MissMinutesChat";
 
 // Hash-based routes (e.g. /#/blogs) — works on refresh anywhere, including
 // GitHub Pages, without a router dependency. Bare hashes (#about, #projects,
@@ -61,6 +62,7 @@ function App() {
       {route === "blogs" ? <BlogsPage /> : <Body />}
       <Footer />
       <Terminal />
+      <MissMinutesChat />
     </div>
   );
 }
