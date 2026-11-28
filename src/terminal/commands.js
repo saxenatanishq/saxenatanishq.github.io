@@ -11,7 +11,7 @@
 import projects from "../data/projects";
 import skillGroups from "../data/skills";
 import { ABOUT, CONTACT, RESUME_URL } from "../data/profile";
-import { cachedJSON } from "./cachedJSON";
+import { cachedJSON } from "../lib/cachedJSON";
 
 export const SECTIONS = ["about", "projects", "skills", "blogs"];
 const HOME_ALIASES = ["~", "/", "..", "home"];

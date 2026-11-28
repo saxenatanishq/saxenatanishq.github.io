@@ -14,7 +14,7 @@ import projects from "../data/projects";
 import skillGroups from "../data/skills";
 import { CONTACT, RESUME_URL } from "../data/profile";
 import { slugify } from "../terminal/commands";
-import { cachedJSON } from "../terminal/cachedJSON";
+import { cachedJSON } from "../lib/cachedJSON";
 
 export const DEFAULT_CHIPS = [
   { label: "Show me projects", ask: "projects" },
