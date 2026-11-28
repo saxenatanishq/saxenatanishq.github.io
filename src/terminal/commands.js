@@ -4,7 +4,7 @@
 // commands that hit a public API). The Terminal component prints `out` and
 // performs `effects`:
 //   { type: "clear" } | { type: "exit" } | { type: "go", target }
-//   { type: "open", url } | { type: "theme", value }
+//   { type: "open", url } | { type: "theme", value } | { type: "ask", text }
 // An output line is a string or { text, tone?, href? } where tone is one of
 // "dim" | "accent" | "err".
 
@@ -176,6 +176,11 @@ const COMMANDS = {
           ]);
         })
         .catch(() => err("cf: temporal interference — Codeforces is unreachable right now")),
+  },
+  ask: {
+    desc: "ask Miss Minutes (ask what's new)",
+    run: (args) =>
+      ok(["Paging Miss Minutes…"], [{ type: "ask", text: args.join(" ") }]),
   },
   resume: {
     desc: "open my resume",

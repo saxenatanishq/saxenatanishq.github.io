@@ -2,9 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { complete, run } from "../terminal/commands";
 import { TERMINAL_OPEN_EVENT } from "../terminal/events";
 import { applyTheme, getTheme } from "../theme";
+import { goTo } from "../navigation";
+import { openMissMinutes } from "../missMinutes/events";
 
 /**
- * TemPad Terminal: a CRT-styled pseudo shell that overlays the page.
+ * TemPad Terminal: a plain pseudo shell that overlays the page.
  * Opens with ` or Ctrl/⌘+K (or the header >_ button), closes with Esc.
  * Command logic lives in src/terminal/commands.js; this file only renders
  * output and performs the side effects commands ask for.
@@ -19,24 +21,6 @@ const BANNER = [
 const isTypingTarget = (el) =>
   el &&
   (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
-
-// Navigate to a homepage section or the Blogs route via the existing hash
-// routing in App.js.
-const goTo = (target) => {
-  if (target === "home") {
-    if (window.location.hash.startsWith("#/")) window.location.hash = "";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    return;
-  }
-  const hash = target === "blogs" ? "#/blogs" : "#" + target;
-  if (window.location.hash === hash) {
-    const el = document.getElementById(target);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  } else {
-    window.location.hash = hash;
-  }
-};
 
 // How many monospace characters fit on one output line right now.
 const measureCols = (el) => {
@@ -131,6 +115,10 @@ const Terminal = () => {
       else if (fx.type === "exit") setOpen(false);
       else if (fx.type === "theme") applyTheme(fx.value);
       else if (fx.type === "open") window.open(fx.url, "_blank", "noopener");
+      else if (fx.type === "ask") {
+        setOpen(false);
+        openMissMinutes(fx.text);
+      }
       else if (fx.type === "go") {
         // Let the message render for a beat, then step through the door.
         window.setTimeout(() => {
