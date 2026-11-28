@@ -3,7 +3,7 @@ import { THEME_EVENT, applyTheme, getTheme } from "../theme";
 import { RESUME_URL } from "../data/profile";
 
 const LINKS = [
-  { href: "#about", label: "About" },
+  { href: "#about", label: "About", hideSm: true },
   { href: "#experience", label: "Experience", wide: true },
   { href: "#projects", label: "Projects" },
   { href: "#skills", label: "Skills", wide: true },
@@ -39,12 +39,15 @@ const Header = () => {
           if (window.location.hash.startsWith("#/")) window.location.hash = "";
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}>
-          <span className="brand-mark" aria-hidden="true">TS</span>
-          <span className="brand-name">Tanishq Saxena</span>
+          Tanishq Saxena<span className="brand-dot">.</span>
         </a>
         <nav className="nav" aria-label="Main">
           {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className={l.wide ? "nav-wide" : undefined}>
+            <a
+              key={l.href}
+              href={l.href}
+              className={[l.wide && "nav-wide", l.hideSm && "nav-sm-hide"].filter(Boolean).join(" ") || undefined}
+            >
               {l.label}
             </a>
           ))}
