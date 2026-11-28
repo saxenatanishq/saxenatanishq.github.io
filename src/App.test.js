@@ -58,3 +58,12 @@ test("clicking Miss Minutes opens her chat and she answers", () => {
     screen.getByText(/Computer Science undergrad at IIT Kharagpur/, { selector: ".mmc-msg" })
   ).toBeInTheDocument();
 });
+
+test("typing 'loki' toggles Variant mode and Miss Minutes reports it", () => {
+  render(<App />);
+  "loki".split("").forEach((key) => fireEvent.keyDown(document.body, { key }));
+  expect(document.documentElement.getAttribute("data-variant")).toBe("loki");
+  expect(screen.getByText(/Nexus event detected/)).toBeInTheDocument();
+  "loki".split("").forEach((key) => fireEvent.keyDown(document.body, { key }));
+  expect(document.documentElement.hasAttribute("data-variant")).toBe(false);
+});

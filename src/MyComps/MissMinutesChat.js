@@ -77,8 +77,9 @@ const MissMinutesChat = () => {
   useEffect(() => {
     const onOpen = (e) => {
       setOpen(true);
-      const q = e.detail && e.detail.question;
-      if (q) askRef.current(q);
+      const { question, say: line } = e.detail || {};
+      if (question) askRef.current(question);
+      if (line) setMessages((m) => [...m, { from: "mm", text: line }]);
     };
     window.addEventListener(MM_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(MM_OPEN_EVENT, onOpen);

@@ -7,6 +7,7 @@ import BlogsPage from "./MyComps/BlogsPage";
 import Terminal from "./MyComps/Terminal";
 import MissMinutesChat from "./MyComps/MissMinutesChat";
 import ScrollProgress from "./MyComps/ScrollProgress";
+import { useEasterEggs } from "./easterEggs";
 
 // Hash-based routes (e.g. /#/blogs) — works on refresh anywhere, including
 // GitHub Pages, without a router dependency. Bare hashes (#about, #projects,
@@ -29,6 +30,7 @@ const scrollToAnchor = (behavior) => {
 function App() {
   const [route, setRoute] = useState(getRoute);
   const prevRoute = useRef(route);
+  useEasterEggs();
 
   useEffect(() => {
     const onHashChange = () => setRoute(getRoute());
