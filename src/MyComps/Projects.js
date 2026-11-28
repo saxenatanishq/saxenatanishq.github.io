@@ -6,7 +6,7 @@ const Projects = () => {
     <section id="projects" className="section fade-in">
       <p className="section-label">Projects</p>
       <div className="projects-list">
-        {projects.map((p) => {
+        {projects.map((p, i) => {
           const content = (
             <>
               <p className="project-desc">{p.desc}</p>
@@ -22,7 +22,7 @@ const Projects = () => {
                   </span>
                 ))}
               </div>
-              {p.link && (
+              {p.link ? (
                 <a
                   href={p.link}
                   target="_blank"
@@ -31,6 +31,10 @@ const Projects = () => {
                 >
                   View on GitHub →
                 </a>
+              ) : (
+                <span className="project-link project-classified">
+                  Source classified
+                </span>
               )}
             </>
           );
@@ -42,7 +46,12 @@ const Projects = () => {
                 p.benchmarks ? "project-item project-item--bench" : "project-item"
               }
             >
-              {p.cat && <p className="project-cat">{p.cat}</p>}
+              <p className="project-cat">
+                <span className="project-case">
+                  Case {String(i + 1).padStart(2, "0")}
+                </span>
+                {p.cat && <span> · {p.cat}</span>}
+              </p>
               <div className="project-header">
                 <h3 className="project-title">
                   {p.link ? (

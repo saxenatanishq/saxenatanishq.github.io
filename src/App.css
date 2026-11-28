@@ -408,7 +408,7 @@ html.theme-transition *::after {
   text-decoration: none;
 }
 
-/* Category eyebrow (used by projects that declare one) */
+/* Eyebrow: TVA case number, plus a category for projects that declare one */
 .project-cat {
   font-size: 11px;
   font-weight: 500;
@@ -416,6 +416,17 @@ html.theme-transition *::after {
   text-transform: uppercase;
   color: var(--ft-text);
   margin-bottom: 6px;
+}
+
+.project-case {
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--text-faint);
+}
+
+.project-classified,
+.project-classified:hover {
+  color: var(--text-faint);
+  cursor: default;
 }
 
 /* Benchmark variant: the heading (title + date) keeps the full width so it
