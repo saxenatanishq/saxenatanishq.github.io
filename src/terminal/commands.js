@@ -76,12 +76,12 @@ const COMMANDS = {
     desc: "list commands",
     run: () =>
       ok([
-        { text: "TEMPAD OS v3000 — AVAILABLE COMMANDS", tone: "accent" },
+        { text: "commands", tone: "accent" },
         ...Object.entries(COMMANDS)
           .filter(([, c]) => c.desc)
           .map(([name, c]) => "  " + name.padEnd(10) + c.desc),
         {
-          text: "TAB completes · ↑/↓ history · Esc closes. Line editing borrowed from Nova Shell.",
+          text: "tab completes · ↑/↓ history · esc closes",
           tone: "dim",
         },
       ]),
@@ -148,7 +148,7 @@ const COMMANDS = {
       )
         .then((repos) =>
           ok([
-            { text: "RECENT TEMPORAL ACTIVITY — github.com/" + CONTACT.githubUser, tone: "accent" },
+            { text: "recent repos — github.com/" + CONTACT.githubUser, tone: "accent" },
             ...repos.map((r) => ({
               text:
                 r.name.padEnd(32) +

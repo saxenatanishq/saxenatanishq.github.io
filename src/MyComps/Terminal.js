@@ -13,8 +13,7 @@ import { applyTheme, getTheme } from "../theme";
 const PROMPT = "variant@tva:~$";
 
 const BANNER = [
-  { text: "TIME VARIANCE AUTHORITY — TEMPAD OS v3000", tone: "accent" },
-  { text: "Session authorized. Type `help` to begin, `exit` to close.", tone: "dim" },
+  { text: "TemPad OS v3000 · type `help` to begin", tone: "dim" },
 ];
 
 const isTypingTarget = (el) =>
@@ -159,7 +158,7 @@ const Terminal = () => {
       cols: measureCols(outputRef.current),
     });
     if (result && typeof result.then === "function") {
-      setLines((l) => [...l, echo, { text: "querying the Time Stream…", tone: "dim" }]);
+      setLines((l) => [...l, echo, { text: "fetching…", tone: "dim" }]);
       setBusy(true);
       result = await result;
       setBusy(false);
@@ -219,21 +218,17 @@ const Terminal = () => {
         }}
       >
         <div className="term-titlebar">
-          <span>TEMPAD // TERMINAL</span>
+          <span>tempad — terminal</span>
           <button
             type="button"
             className="term-close"
             onClick={close}
             aria-label="Close terminal"
           >
-            ×
+            esc
           </button>
         </div>
         <div className="term-screen">
-          <div className="tva-screen-glow" />
-          <div className="tva-scanlines" />
-          <div className="tva-grain" />
-          <div className="tva-vignette" />
           <div className="term-output" ref={outputRef} aria-live="polite">
             {lines.map((line, i) => (
               <Line key={i} line={line} />
