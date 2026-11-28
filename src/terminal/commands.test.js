@@ -58,3 +58,9 @@ test("narrow terminals get compact listings", () => {
   expect(run("projects", { cols: 90 }).out[1].text).toMatch(/Dec 2025/);
   expect(run("neofetch", { cols: 40 }).out[0]).toBe("variant   TSQ1130");
 });
+
+test("theme variant / tva toggle the easter-egg accent", () => {
+  expect(run("theme variant").effects).toEqual([{ type: "variant", on: true }]);
+  expect(run("theme tva").effects).toEqual([{ type: "variant", on: false }]);
+  expect(complete("theme v")).toEqual({ value: "theme variant ", options: [] });
+});

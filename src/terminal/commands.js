@@ -5,6 +5,7 @@
 // performs `effects`:
 //   { type: "clear" } | { type: "exit" } | { type: "go", target }
 //   { type: "open", url } | { type: "theme", value } | { type: "ask", text }
+//   { type: "variant", on }
 // An output line is a string or { text, tone?, href? } where tone is one of
 // "dim" | "accent" | "err".
 
@@ -187,10 +188,15 @@ const COMMANDS = {
     run: () => ok(["Retrieving variant dossier…"], [{ type: "open", url: RESUME_URL }]),
   },
   theme: {
-    desc: "theme light|dark",
+    desc: "theme light|dark|variant|tva",
     run: ([value], env) => {
       if (!value) return ok([`current theme: ${env.theme}`]);
-      if (value !== "light" && value !== "dark") return err("theme: expected light or dark");
+      if (value === "variant")
+        return ok(["Variant detected. Glorious purpose mode on."], [{ type: "variant", on: true }]);
+      if (value === "tva")
+        return ok(["Timeline restored. For all time. Always."], [{ type: "variant", on: false }]);
+      if (value !== "light" && value !== "dark")
+        return err("theme: expected light, dark, variant or tva");
       return ok([`theme set to ${value}`], [{ type: "theme", value }]);
     },
   },
@@ -258,6 +264,9 @@ const COMMANDS = {
         : err(`whereis: ${who || "?"}: not found`),
   },
   loki: { run: () => ok(["I am burdened with glorious purpose."]) },
+  alligator: {
+    run: () => ok(["🐊  Alligator Loki has entered the timeline. He bites. Mind your fingers."]),
+  },
   glorious: { run: () => ok(["…purpose. Yes. We know."]) },
 };
 
@@ -307,7 +316,7 @@ const ARG_CANDIDATES = {
   cat: () => [...Object.keys(FILES), "resume.pdf"],
   open: () => PROJECTS.map((p) => p.slug),
   info: () => PROJECTS.map((p) => p.slug),
-  theme: () => ["light", "dark"],
+  theme: () => ["light", "dark", "variant", "tva"],
 };
 
 // TAB completion: returns the new input value and, when ambiguous, the

@@ -35,6 +35,15 @@
   --ft-line: rgba(154, 52, 18, 0.1);
 }
 
+/* Variant mode (easter egg, src/easterEggs.js): Loki green accent. */
+:root[data-variant="loki"] {
+  --accent: #2f7d32;
+}
+
+:root[data-theme="dark"][data-variant="loki"] {
+  --accent: #6fcf73;
+}
+
 [data-theme="dark"] {
   color-scheme: dark;
 

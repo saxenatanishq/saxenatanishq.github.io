@@ -125,7 +125,7 @@ export function mount(container, { still = false } = {}) {
   const themeObserver = new MutationObserver(recolor);
   themeObserver.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme"],
+    attributeFilter: ["data-theme", "data-variant"],
   });
 
   // Only animate while the hero is on screen and the tab is visible.

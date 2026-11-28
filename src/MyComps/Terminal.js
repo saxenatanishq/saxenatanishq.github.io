@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { complete, run } from "../terminal/commands";
 import { TERMINAL_OPEN_EVENT } from "../terminal/events";
-import { applyTheme, getTheme } from "../theme";
+import { applyTheme, getTheme, setVariant } from "../theme";
 import { goTo } from "../navigation";
 import { openMissMinutes } from "../missMinutes/events";
 
@@ -114,6 +114,7 @@ const Terminal = () => {
       if (fx.type === "clear") setLines([]);
       else if (fx.type === "exit") setOpen(false);
       else if (fx.type === "theme") applyTheme(fx.value);
+      else if (fx.type === "variant") setVariant(fx.on);
       else if (fx.type === "open") window.open(fx.url, "_blank", "noopener");
       else if (fx.type === "ask") {
         setOpen(false);

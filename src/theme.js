@@ -9,6 +9,17 @@ export const getTheme = () =>
     ? "dark"
     : "light";
 
+// Variant mode: an easter egg that swaps the accent to Loki green. Session
+// only (not persisted). CSS: :root[data-variant="loki"] in App.css.
+export const isVariant = () =>
+  document.documentElement.getAttribute("data-variant") === "loki";
+
+export function setVariant(on) {
+  const root = document.documentElement;
+  if (on) root.setAttribute("data-variant", "loki");
+  else root.removeAttribute("data-variant");
+}
+
 let transitionTimer = null;
 
 export function applyTheme(next) {
