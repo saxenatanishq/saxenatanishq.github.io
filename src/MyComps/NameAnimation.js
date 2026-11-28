@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import TVA from "./TVA";
+import HeroTimeline from "./HeroTimeline";
 
 const NameAnimation = () => {
   const textRef = useRef(null);
@@ -48,6 +49,7 @@ const NameAnimation = () => {
 
   return (
     <section className="hero">
+      <HeroTimeline />
       <div className="hero-layout">
         <div className="hero-copy">
           <p className="hero-greeting">Hello, I'm</p>
