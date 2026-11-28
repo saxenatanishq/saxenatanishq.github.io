@@ -570,6 +570,23 @@ html.theme-transition *::after {
   flex-shrink: 0;
 }
 
+/* [[redacted]] text in blog posts: a solid bar until hovered/focused */
+.redacted {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: var(--text);
+  color: transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+  cursor: help;
+}
+
+.redacted:hover,
+.redacted:focus-visible {
+  background: transparent;
+  color: inherit;
+  outline: 1px dashed var(--accent);
+}
+
 .blog-body p {
   font-size: 16px;
   color: var(--text-body);

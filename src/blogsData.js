@@ -5,7 +5,9 @@
 //   id    — unique slug (used as the React key)
 //   title — post title
 //   date  — optional display date (hide the field or leave "" to omit)
-//   body  — array of paragraphs (strings)
+//   body  — array of paragraphs (strings). Wrap words in [[double brackets]]
+//           to show them "redacted" (revealed on hover). Reading time is
+//           computed automatically.
 
 const blogs = [
   // {
