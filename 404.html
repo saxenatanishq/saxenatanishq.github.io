@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Pruned · Tanishq Saxena</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // Same theme choice as the main site (saved choice, else system).
+      (function () {
+        var t = null;
+        try {
+          t = localStorage.getItem("theme");
+        } catch (e) {}
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #f7f5f1;
+        --text: #171412;
+        --muted: #857c72;
+        --border: #d3cbbf;
+        --accent: #c2410c;
+      }
+      [data-theme="dark"] {
+        --bg: #0c0b0a;
+        --text: #f4efe8;
+        --muted: #7d756c;
+        --border: #3a342e;
+        --accent: #ff7a1a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", system-ui, sans-serif;
+      }
+      main {
+        max-width: 460px;
+      }
+      .code {
+        margin: 0 0 12px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      h1 {
+        margin: 0 0 12px;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 0 0 24px;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+      a {
+        display: inline-block;
+        padding: 6px 14px;
+        font-size: 14px;
+        color: var(--text);
+        text-decoration: none;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+      }
+      a:hover {
+        border-color: var(--accent);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="code">404 · Branch pruned</p>
+      <h1>You've wandered into the Void.</h1>
+      <p>
+        This branch of the timeline doesn't exist. The TVA pruned it, or it
+        never was. Nothing out here but Alioth.
+      </p>
+      <a href="/">← Back to the Sacred Timeline</a>
+    </main>
+  </body>
+</html>
