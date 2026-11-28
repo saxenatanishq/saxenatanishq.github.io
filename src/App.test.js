@@ -19,27 +19,24 @@ beforeAll(() => {
 
 test("renders the homepage sections", () => {
   render(<App />);
-  expect(screen.getByText("About", { selector: ".section-label" })).toBeInTheDocument();
-  expect(screen.getByText("Projects", { selector: ".section-label" })).toBeInTheDocument();
-  expect(screen.getByText("Skills", { selector: ".section-label" })).toBeInTheDocument();
+  ["A variant from IIT Kharagpur.", "My branch of the timeline.", "Case files.", "Tools of the trade."].forEach(
+    (name) => expect(screen.getByRole("heading", { name })).toBeInTheDocument()
+  );
+  expect(screen.getByText(/IMC Trading · Mumbai/, { selector: ".xp-org" })).toBeInTheDocument();
 });
 
-test("the header button opens the TemPad terminal and Escape closes it", () => {
+test("the terminal is always on the home page and Ctrl+K focuses it", () => {
+  Element.prototype.scrollIntoView = () => {};
   render(<App />);
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-
-  fireEvent.click(screen.getByLabelText("Open TemPad terminal"));
-  expect(screen.getByRole("dialog", { name: "TemPad terminal" })).toBeInTheDocument();
-
+  const input = screen.getByLabelText("Terminal command");
   act(() => {
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
   });
-  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(document.activeElement).toBe(input);
 });
 
 test("typing a command prints its output", () => {
   render(<App />);
-  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
   const input = screen.getByLabelText("Terminal command");
   fireEvent.change(input, { target: { value: "cat about.txt" } });
   fireEvent.keyDown(input, { key: "Enter" });
@@ -48,14 +45,14 @@ test("typing a command prints its output", () => {
   ).toBeInTheDocument();
 });
 
-test("clicking Miss Minutes opens her chat and she answers", () => {
+test("clicking Miss Minutes opens her chat and she answers", async () => {
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: "Talk to Miss Minutes" }));
   const input = screen.getByRole("textbox", { name: "Ask Miss Minutes" });
   fireEvent.change(input, { target: { value: "where does he study?" } });
   fireEvent.submit(input);
   expect(
-    screen.getByText(/Computer Science undergrad at IIT Kharagpur/, { selector: ".mmc-msg" })
+    await screen.findByText(/Computer Science undergrad at IIT Kharagpur/, { selector: ".mmc-msg" })
   ).toBeInTheDocument();
 });
 

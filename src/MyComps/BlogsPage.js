@@ -1,5 +1,6 @@
 import React from "react";
 import blogs from "../blogsData";
+import SectionHead from "./SectionHead";
 
 // ~200 words per minute, at least 1 minute.
 export const readingTime = (paragraphs) => {
@@ -24,8 +25,8 @@ const BlogsPage = () => {
   return (
     <main className="main">
       <div className="container">
-        <section className="section">
-          <p className="section-label">Blogs</p>
+        <section className="section blogs">
+          <SectionHead label="Blogs" title="Field notes." />
 
           {blogs.length === 0 ? (
             <p className="blog-empty">No blogs for now.</p>
