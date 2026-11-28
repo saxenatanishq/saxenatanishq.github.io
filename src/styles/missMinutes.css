@@ -1,0 +1,810 @@
+/* ─── Miss Minutes — the CSS clock character ───────────
+   Flattened from the provided vanilla implementation and namespaced (mm-*).
+   The figure draws itself in a fixed 400x400 coordinate space (.mm-c);
+   wrappers scale it (see .mm-figure in App.css). Markup: MissMinutes.js. */
+
+.mm-c {
+  --mm-primary: #f67531;
+  --mm-white: #fff;
+  --mm-black: #000;
+  --mm-bold-border: 8px solid #000;
+  --mm-light-border: 6px solid #000;
+  --mm-thin-border: 4px solid #000;
+
+  position: relative;
+  width: 400px;
+  height: 400px;
+  animation: mm-bob 3s ease-in-out infinite;
+}
+.mm-face,
+.mm-back-face {
+  background-color: var(--mm-primary);
+  border-radius: 50%;
+  height: 400px;
+  width: 400px;
+}
+
+.mm-back-face {
+  border: var(--mm-thin-border);
+  position: absolute;
+  top: 0;
+  right: -20px;
+}
+
+.mm-face {
+  position: relative;
+  z-index: 1;
+  border: var(--mm-bold-border);
+}
+
+.mm-eye-container {
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  transform: translate(-50%, 0) rotate(-4deg);
+  width: 240px;
+  height: 110px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.mm-eyes {
+  background-color: var(--mm-white);
+  border: var(--mm-thin-border);
+  width: 82px;
+  height: 136px;
+  border-radius: 50% / 50% 50% 30% 30%;
+  position: absolute;
+}
+
+.mm-eyes::before,
+.mm-eyes::after {
+  content: "";
+  position: absolute;
+}
+
+.mm-eyes::before {
+  top: 64px;
+  right: 25px;
+  z-index: 1;
+  transform: rotate(32deg);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 12px solid var(--mm-white);
+}
+
+.mm-eyes::after {
+  width: 25px;
+  height: 45px;
+  background-color: var(--mm-black);
+  border-radius: 50%;
+  bottom: 22px;
+  left: 24px;
+}
+
+.mm-eyes span {
+  position: absolute;
+  display: block;
+  width: 4px;
+  height: 20px;
+  background-color: var(--mm-black);
+  border-radius: 50px;
+}
+
+.mm-left-eye {
+  border-radius: 46% 50% 15% 30%;
+  left: 0;
+  transform: rotate(2deg);
+  animation: mm-left-eye 2.5s infinite;
+}
+
+.mm-left-eye::before {
+  right: 16px;
+}
+
+.mm-left-eye::after {
+  left: 33px;
+  animation: mm-left-eye-pupil 2.5s infinite;
+}
+
+.mm-left-eye span:nth-child(1) {
+  top: -8px;
+  left: 62px;
+  border-radius: 50px;
+  transform: rotate(27deg);
+}
+
+.mm-left-eye span:nth-child(2) {
+  top: -20px;
+  left: 45px;
+  transform: rotate(20deg);
+}
+
+.mm-left-eye span:nth-child(3) {
+  top: -21px;
+  left: 27px;
+  transform: rotate(5deg);
+}
+
+.mm-left-eye span:nth-child(4) {
+  top: -11px;
+  left: 10px;
+  transform: rotate(-11deg);
+}
+
+.mm-right-eye {
+  border-radius: 46% 50% 30% 15%;
+  right: 0;
+  transform: rotate(-2deg);
+  animation: mm-right-eye 2.5s infinite;
+}
+
+.mm-right-eye::after {
+  animation: mm-right-eye-pupil 2.5s infinite;
+}
+
+.mm-right-eye span:nth-child(1) {
+  top: -6px;
+  left: 5px;
+  transform: rotate(-27deg);
+}
+
+.mm-right-eye span:nth-child(2) {
+  top: -18px;
+  left: 20px;
+  transform: rotate(-20deg);
+}
+
+.mm-right-eye span:nth-child(3) {
+  top: -21px;
+  left: 40px;
+  transform: rotate(-5deg);
+}
+
+.mm-right-eye span:nth-child(4) {
+  top: -12px;
+  left: 57px;
+  transform: rotate(11deg);
+}
+
+.mm-nose {
+  background-color: var(--mm-black);
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.mm-mouth {
+  background-color: var(--mm-black);
+  border: var(--mm-light-border);
+  overflow: hidden;
+  border-radius: 80% 20% 80% 20%;
+  width: 80px;
+  height: 80px;
+  position: absolute;
+  top: 265px;
+  left: 48.6%;
+  transform: rotate(40deg) translate(-50%, 0);
+  z-index: -1;
+  animation: mm-mouth 2.5s infinite;
+}
+
+.mm-mouth span {
+  background-color: var(--mm-white);
+  position: absolute;
+  width: 128px;
+  height: 60px;
+}
+
+.mm-mouth span:nth-child(1) {
+  top: -17px;
+  left: -45px;
+  transform: rotate(-45deg) translate(0, -10px);
+}
+
+.mm-mouth span:nth-child(2) {
+  bottom: -16px;
+  transform: rotate(-45deg) translate(0, 10px);
+}
+
+.mm-time {
+  background-color: var(--mm-black);
+  width: 10px;
+  height: 45px;
+  border-radius: 30px;
+  position: absolute;
+}
+
+.mm-time-12 {
+  top: 12px;
+  left: 175px;
+  transform: rotate(-4deg);
+}
+
+.mm-time-6 {
+  bottom: 12px;
+  left: 200px;
+  transform: rotate(-5deg);
+}
+
+.mm-time-3 {
+  top: 153px;
+  right: 26px;
+  transform: rotate(84deg);
+}
+
+.mm-time-9 {
+  top: 188px;
+  left: 27px;
+  transform: rotate(85deg);
+}
+
+.mm-sec-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  height: 100%;
+  width: 100%;
+}
+
+.mm-sec {
+  width: 2px;
+  height: calc(50% - 18px);
+  position: absolute;
+  top: 18px;
+  left: calc(50% - 1px);
+  transform-origin: bottom center;
+}
+
+.mm-sec::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  height: 22px;
+  background-color: var(--mm-black);
+}
+
+.mm-sec:nth-child(1) {
+  transform: rotateZ(calc(6deg * 62.7));
+}
+.mm-sec:nth-child(2) {
+  transform: rotateZ(calc(6deg * 66.7));
+}
+.mm-sec:nth-child(3) {
+  transform: rotateZ(calc(6deg * 70.7));
+}
+.mm-sec:nth-child(4) {
+  transform: rotateZ(calc(6deg * 78));
+}
+.mm-sec:nth-child(5) {
+  transform: rotateZ(calc(6deg * 82));
+}
+.mm-sec:nth-child(6) {
+  transform: rotateZ(calc(6deg * 86));
+}
+.mm-sec:nth-child(7) {
+  transform: rotateZ(calc(6deg * 92.4));
+}
+.mm-sec:nth-child(8) {
+  transform: rotateZ(calc(6deg * 96.6));
+}
+.mm-sec:nth-child(9) {
+  transform: rotateZ(calc(6deg * 100.6));
+}
+.mm-sec:nth-child(10) {
+  transform: rotateZ(calc(6deg * 107.7));
+}
+.mm-sec:nth-child(11) {
+  transform: rotateZ(calc(6deg * 111.7));
+}
+.mm-sec:nth-child(12) {
+  transform: rotateZ(calc(6deg * 115.7));
+}
+
+.mm-hand,
+.mm-fingers {
+  background-color: var(--mm-white);
+  border: var(--mm-thin-border);
+  position: absolute;
+}
+
+.mm-fingers {
+  border-radius: 40px;
+  width: 18px;
+  height: 60px;
+}
+
+.mm-right-hand {
+  width: 54px;
+  height: 66px;
+  border-radius: 40% 40% 50% 50%;
+  top: 204px;
+  right: -20px;
+  z-index: 3;
+  transform: rotate(-39deg);
+  animation: mm-right-hand 2.5s infinite;
+}
+
+.mm-right-hand::before {
+  content: "";
+  width: 48.3px;
+  height: 59.4px;
+  background-color: var(--mm-white);
+  position: absolute;
+  top: -1px;
+  left: -2px;
+  z-index: 1;
+  transform: rotate(2.3deg);
+  border-radius: 45% 45% 50% 50%;
+}
+
+.mm-right-hand .mm-finger-1 {
+  top: 0px;
+  left: -14px;
+  transform: rotate(-43deg);
+}
+
+.mm-right-hand .mm-finger-2 {
+  top: -36px;
+  left: -3px;
+  transform: rotate(-11deg);
+}
+
+.mm-right-hand .mm-finger-3 {
+  top: -39px;
+  left: 18px;
+  transform: rotate(5deg);
+}
+
+.mm-right-hand .mm-finger-4 {
+  top: -21px;
+  left: 33px;
+  transform: rotate(27deg);
+}
+
+.mm-left-hand {
+  width: 42px;
+  height: 55px;
+  border-radius: 50%;
+  top: 367px;
+  left: -16px;
+  z-index: 3;
+  animation: mm-left-hand 2.5s infinite;
+}
+
+.mm-left-hand::before,
+.mm-left-hand::after {
+  content: "";
+  background-color: var(--mm-white);
+  position: absolute;
+}
+
+.mm-left-hand::before {
+  width: 33px;
+  height: 47px;
+  border-radius: 56%;
+  top: 0;
+  z-index: 2;
+}
+
+.mm-left-hand::after {
+  border: var(--mm-thin-border);
+  border-radius: 50% 50% 20% 20%;
+  transform: rotate(5deg);
+  width: 30px;
+  height: 4px;
+  top: -4px;
+  left: 0;
+  z-index: 4;
+}
+
+.mm-left-hand .mm-finger-1 {
+  top: 30px;
+  left: 7px;
+  z-index: 1;
+  transform: rotate(-10deg);
+  height: 42px;
+  animation: mm-left-hand-finger-1 2.5s infinite;
+}
+
+.mm-left-hand .mm-finger-2 {
+  top: 11px;
+  left: -13px;
+  transform: rotate(21deg);
+  height: 70px;
+  animation: mm-left-hand-finger-2 2.5s infinite;
+}
+
+.mm-left-hand .mm-finger-3 {
+  top: 23px;
+  left: -6px;
+  transform: rotate(9deg);
+  z-index: -1;
+  animation: mm-left-hand-finger-3 2.5s infinite;
+}
+
+.mm-forearm {
+  position: absolute;
+}
+
+.mm-fdetail {
+  background-color: var(--mm-primary);
+  border: var(--mm-thin-border);
+  border-radius: 50%;
+  position: absolute;
+  width: 35px;
+  height: 20px;
+}
+
+.mm-elbow {
+  background-color: var(--mm-primary);
+  border: var(--mm-thin-border);
+  border-radius: 30px;
+  position: absolute;
+  width: 36px;
+  height: 150px;
+}
+
+.mm-forearm-right {
+  top: 205px;
+  right: -58px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-flow: column;
+  transform: rotate(-63deg);
+  width: 50px;
+  height: 120px;
+  animation: mm-forearm-right-hand 2.5s infinite;
+}
+
+.mm-forearm-right .mm-fdetail-1 {
+  top: 31px;
+  z-index: 2;
+}
+
+.mm-forearm-right .mm-fdetail-2 {
+  top: 38px;
+  z-index: 1;
+}
+
+.mm-forearm-right .mm-fdetail-3 {
+  top: 46px;
+}
+
+.mm-forearm-right .mm-elbow {
+  top: -63px;
+  left: 42px;
+  transform: rotate(35deg);
+  z-index: -1;
+}
+
+.mm-forearm-left {
+  top: 223px;
+  left: -4px;
+  animation: mm-forearm-left-hand 2.5s infinite;
+}
+
+.mm-forearm-left .mm-fdetail-1,
+.mm-forearm-left .mm-fdetail-2 {
+  transform: rotate(4deg);
+}
+
+.mm-forearm-left .mm-fdetail-1 {
+  top: 123px;
+  left: -5px;
+  z-index: 1;
+}
+
+.mm-forearm-left .mm-fdetail-2 {
+  top: 130px;
+  left: -6px;
+  z-index: 2;
+}
+
+.mm-forearm-left .mm-fdetail-3 {
+  top: 137px;
+  left: -7px;
+  transform: rotate(6deg);
+  z-index: 3;
+}
+
+.mm-forearm-left .mm-elbow {
+  transform: rotate(6deg);
+}
+
+.mm-leg {
+  background-color: var(--mm-black);
+  width: 20px;
+  height: 180px;
+  position: absolute;
+}
+
+.mm-right-leg {
+  top: 382px;
+  left: 136px;
+  transform: rotate(-2deg);
+}
+
+.mm-left-leg {
+  top: 382px;
+  right: 134px;
+  transform: rotate(2deg);
+}
+
+.mm-shoes-wrap {
+  position: absolute;
+  bottom: -144px;
+  z-index: -1;
+}
+
+.mm-shoes-wrap::before {
+  content: "";
+  background-color: var(--mm-white);
+  position: absolute;
+  width: 55px;
+  height: 37px;
+  top: 20px;
+  left: -34px;
+  z-index: 2;
+  border-radius: 50%;
+  transform: rotate(-2deg);
+}
+
+.mm-shoes-wrap-right {
+  right: 124px;
+  transform: scaleX(-1) rotateZ(-8deg);
+}
+
+.mm-shoes-wrap-left {
+  left: 126px;
+  transform: rotateZ(-10deg);
+}
+
+.mm-shoe {
+  background-color: var(--mm-white);
+  border: var(--mm-thin-border);
+  border-radius: 50%;
+  position: absolute;
+  width: 42px;
+  height: 32px;
+  border-bottom-color: transparent;
+}
+
+.mm-shoe::before {
+  content: "";
+  background-color: var(--mm-black);
+  width: 26px;
+  height: 17px;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+}
+
+.mm-right-shoe {
+  z-index: -1;
+}
+
+.mm-shoe-detail {
+  background-color: var(--mm-white);
+  border: var(--mm-thin-border);
+  position: absolute;
+  z-index: -2;
+}
+
+.mm-shoe-detail-1 {
+  width: 52px;
+  height: 60px;
+  display: block;
+  top: 4px;
+  left: -8px;
+  border-radius: 50% 50% 20px 50%;
+  transform: rotate(-12deg);
+}
+
+.mm-shoe-detail-2 {
+  width: 74px;
+  height: 45px;
+  border-radius: 40% / 55%;
+  border-right-color: transparent;
+  top: 2px;
+  left: -56px;
+  transform: rotate(10deg);
+}
+
+.mm-shoe-detail-3 {
+  width: 95px;
+  height: 50px;
+  border-radius: 50%;
+  top: 11px;
+  left: -60px;
+  z-index: -3;
+}
+
+
+@keyframes mm-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+@keyframes mm-left-eye {
+  0% {
+    transform: rotate(2deg) scale(1);
+  }
+  50% {
+    transform: rotate(2deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(2deg) scale(1);
+  }
+}
+
+@keyframes mm-left-eye-pupil {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.8);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mm-right-eye {
+  0% {
+    transform: rotate(-2deg) scale(1);
+  }
+  50% {
+    transform: rotate(-2deg) scale(1.1);
+  }
+  100% {
+    transform: rotate(-2deg) scale(1);
+  }
+}
+
+@keyframes mm-right-eye-pupil {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.8);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes mm-forearm-left-hand {
+  0% {
+    transform: rotate(0);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+@keyframes mm-left-hand {
+  0% {
+    transform: rotate(0) translate(0, 0);
+  }
+  50% {
+    transform: rotate(11deg) translate(-20px, 0);
+  }
+  100% {
+    transform: rotate(0) translate(0, 0);
+  }
+}
+
+@keyframes mm-left-hand-finger-1 {
+  0% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(0);
+  }
+  100% {
+    transform: rotate(-10deg);
+  }
+}
+
+@keyframes mm-left-hand-finger-2 {
+  0% {
+    transform: rotate(21deg);
+  }
+  50% {
+    transform: rotate(36deg);
+  }
+  100% {
+    transform: rotate(21deg);
+  }
+}
+
+@keyframes mm-left-hand-finger-3 {
+  0% {
+    transform: rotate(9deg);
+  }
+  50% {
+    transform: rotate(29deg);
+  }
+  100% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes mm-right-hand {
+  0% {
+    transform: rotate(-39deg) translate(0, 0);
+  }
+  50% {
+    transform: rotate(-22deg) translate(18px, 3px);
+  }
+  100% {
+    transform: rotate(-39deg) translate(0, 0);
+  }
+}
+
+@keyframes mm-forearm-right-hand {
+  0% {
+    transform: rotate(-63deg) translate(0, 0);
+  }
+  50% {
+    transform: rotate(-67deg) translate(10px, 10px);
+  }
+  100% {
+    transform: rotate(-63deg) translate(0, 0);
+  }
+}
+
+@keyframes mm-mouth {
+  0% {
+    transform: rotate(40deg) translate(-50%, 0);
+    border-radius: 80% 20% 80% 20%;
+  }
+  50% {
+    transform: rotate(40deg) translate(-46%, 2px) scale(0.8);
+    border-radius: 100% 32% 80% 32%;
+  }
+  100% {
+    transform: rotate(40deg) translate(-50%, 0);
+    border-radius: 80% 20% 80% 20%;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .mm-c,
+  .mm-left-eye,
+  .mm-right-eye,
+  .mm-left-eye::after,
+  .mm-right-eye::after,
+  .mm-mouth,
+  .mm-right-hand,
+  .mm-left-hand,
+  .mm-left-hand .mm-finger-1,
+  .mm-left-hand .mm-finger-2,
+  .mm-left-hand .mm-finger-3,
+  .mm-forearm-right,
+  .mm-forearm-left {
+    animation: none;
+  }
+}

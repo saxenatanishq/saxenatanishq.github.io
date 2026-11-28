@@ -1,13 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
-import MissMinutes from "./MissMinutes";
 import { cachedJSON } from "../lib/cachedJSON";
 import { CONTACT } from "../data/profile";
 
 /**
- * TVA TemPad — wide landscape handheld in normal document flow.
- * Cycles 3 variant-file screens every ~5.5s with a brief CRT refresh.
- * The screen is decorative (aria-hidden); Miss Minutes beside it is a
- * button that opens her chat. Respects prefers-reduced-motion.
+ * TVA TemPad — the variant-file screen shown in the About section.
+ * Cycles 3 frozen screens (+ a live one) every ~5.5s with a brief CRT
+ * refresh. Decorative (aria-hidden). Respects prefers-reduced-motion.
  */
 const SCREENS = [
   [
@@ -101,8 +99,8 @@ const TVA = () => {
   }, []);
 
   return (
-    <aside className="tva-tempad">
-      <div className="tva-shell" aria-hidden="true">
+    <div className="tva-tempad" aria-hidden="true">
+      <div className="tva-shell">
         <div className="tva-bezel">
           <div className="tva-screen">
             <div className="tva-screen-glow" />
@@ -140,8 +138,7 @@ const TVA = () => {
           </div>
         </div>
       </div>
-      <MissMinutes />
-    </aside>
+    </div>
   );
 };
 
