@@ -3,45 +3,97 @@ import { GREETING, TOUR, reply } from "../missMinutes/brain";
 import { MM_OPEN_EVENT } from "../missMinutes/events";
 import { openTerminal } from "../terminal/events";
 import { goTo } from "../navigation";
+import MissMinutes from "./MissMinutes";
 
 /**
- * Miss Minutes' chat: a small plain panel in the corner. Opened by clicking
- * her beside the TemPad, the small launcher button (shown once you scroll
- * past the hero), or the terminal's `ask` command. Answers come from
- * src/missMinutes/brain.js — no server.
+ * Miss Minutes, the site guide. She stands in the bottom-right corner
+ * (bobbing, and hopping when she talks); clicking her opens a chat panel
+ * where she peeks over the top edge. During the tour, or whenever an answer
+ * takes you somewhere, she does a little walk. Answers come from
+ * src/missMinutes/brain.js, with no server. All motion is CSS (.mm-motion)
+ * and is off for reduced motion.
  */
 
-const LAUNCHER_SCROLL_Y = 420;
+const REPLY_DELAY_MS = 450; // "typing…" before she answers
+const MOOD_MS = 1100; // how long a hop / walk lasts
+const NUDGE_DELAY_MS = 2500;
+const NUDGE_SHOW_MS = 9000;
+const NUDGE_KEY = "mm-nudged";
+
+const seenNudge = () => {
+  try {
+    return sessionStorage.getItem(NUDGE_KEY) === "1";
+  } catch (e) {
+    return true;
+  }
+};
+
+const markNudged = () => {
+  try {
+    sessionStorage.setItem(NUDGE_KEY, "1");
+  } catch (e) {
+    /* storage blocked: the nudge just shows again next load */
+  }
+};
+
+// The drawing, scaled down, inside a wrapper that carries her moves.
+const Figure = ({ mood, moodKey, variant }) => (
+  <span className={"mm-figure mm-figure--" + variant} aria-hidden="true">
+    <span className={"mm-motion is-" + mood} key={moodKey}>
+      <span className="mm-scale">
+        <MissMinutes />
+      </span>
+    </span>
+  </span>
+);
 
 const MissMinutesChat = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([{ from: "mm", ...GREETING }]);
   const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
   const [tourStep, setTourStep] = useState(-1);
-  const [showLauncher, setShowLauncher] = useState(false);
+  const [mood, setMood] = useState({ name: "idle", key: 0 });
+  const [nudge, setNudge] = useState(false);
   const listRef = useRef(null);
   const inputRef = useRef(null);
-  const askRef = useRef(null);
+  const moodTimer = useRef(null);
+  const api = useRef(null);
 
-  const say = (msg) => setMessages((m) => [...m, { from: "mm", ...msg }]);
+  const move = (name) => {
+    window.clearTimeout(moodTimer.current);
+    setMood((m) => ({ name, key: m.key + 1 }));
+    moodTimer.current = window.setTimeout(
+      () => setMood((m) => ({ name: "idle", key: m.key + 1 })),
+      MOOD_MS
+    );
+  };
+
+  const say = (msg, how = "talk") => {
+    setMessages((m) => [...m, { from: "mm", ...msg }]);
+    move(how);
+  };
 
   const showTourStep = (i) => {
     setTourStep(i);
     const step = TOUR[i];
     if (step.target !== "terminal") goTo(step.target);
     const last = i === TOUR.length - 1;
-    say({
-      text: `(${i + 1}/${TOUR.length}) ${step.text}`,
-      chips: last
-        ? [
-            { label: "Open terminal", action: { type: "terminal" } },
-            { label: "Done", action: { type: "end-tour" } },
-          ]
-        : [
-            { label: "Next →", action: { type: "tour-next" } },
-            { label: "End tour", action: { type: "end-tour" } },
-          ],
-    });
+    say(
+      {
+        text: `${i + 1}/${TOUR.length} · ${step.text}`,
+        chips: last
+          ? [
+              { label: "Jump to the terminal", action: { type: "terminal" } },
+              { label: "Done", action: { type: "end-tour" } },
+            ]
+          : [
+              { label: "Next →", action: { type: "tour-next" } },
+              { label: "End tour", action: { type: "end-tour" } },
+            ],
+      },
+      "walk"
+    );
   };
 
   const perform = (action) => {
@@ -62,48 +114,63 @@ const MissMinutesChat = () => {
     const q = question.trim();
     if (!q) return;
     setMessages((m) => [...m, { from: "you", text: q }]);
-    const r = reply(q);
-    say({ text: r.text, chips: r.chips });
-    (r.actions || []).forEach(perform);
-    if (r.live) {
-      r.live()
-        .then((text) => say({ text }))
-        .catch(() => {});
-    }
+    setTyping(true);
+    window.setTimeout(() => {
+      const r = reply(q);
+      setTyping(false);
+      const goes = (r.actions || []).some((a) => a.type === "go");
+      say({ text: r.text, chips: r.chips }, goes ? "walk" : "talk");
+      (r.actions || []).forEach(perform);
+      if (r.live) {
+        r.live()
+          .then((text) => say({ text }))
+          .catch(() => {});
+      }
+    }, REPLY_DELAY_MS);
   };
-  askRef.current = ask;
+  api.current = { ask, say };
 
-  // Open requests from elsewhere, optionally with a question.
+  const openChat = () => {
+    setNudge(false);
+    markNudged();
+    setOpen(true);
+  };
+
+  // Open requests from elsewhere, optionally with a question or a line.
   useEffect(() => {
     const onOpen = (e) => {
+      setNudge(false);
       setOpen(true);
       const { question, say: line } = e.detail || {};
-      if (question) askRef.current(question);
-      if (line) setMessages((m) => [...m, { from: "mm", text: line }]);
+      if (question) api.current.ask(question);
+      if (line) api.current.say({ text: line });
     };
     window.addEventListener(MM_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(MM_OPEN_EVENT, onOpen);
   }, []);
 
-  // Launcher appears once Miss Minutes beside the TemPad is out of view.
+  // One small "need a hand?" bubble per session.
   useEffect(() => {
-    const onScroll = () =>
-      setShowLauncher(
-        window.scrollY > LAUNCHER_SCROLL_Y || window.location.hash.startsWith("#/")
-      );
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("hashchange", onScroll);
+    if (seenNudge()) return undefined;
+    const show = window.setTimeout(() => {
+      setNudge(true);
+      markNudged();
+    }, NUDGE_DELAY_MS);
+    const hide = window.setTimeout(() => setNudge(false), NUDGE_DELAY_MS + NUDGE_SHOW_MS);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("hashchange", onScroll);
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
     };
   }, []);
 
+  useEffect(() => () => window.clearTimeout(moodTimer.current), []);
+
   useEffect(() => {
     if (!open) return undefined;
-    inputRef.current && inputRef.current.focus({ preventScroll: true });
-    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    if (inputRef.current) inputRef.current.focus({ preventScroll: true });
+    const onKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
@@ -111,44 +178,67 @@ const MissMinutesChat = () => {
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [messages, open]);
+  }, [messages, typing, open]);
 
-  const latestChips = messages[messages.length - 1].chips || [];
+  const latestChips = typing ? [] : messages[messages.length - 1].chips || [];
 
   if (!open) {
-    return showLauncher ? (
-      <button
-        type="button"
-        className="mmc-launcher"
-        onClick={() => setOpen(true)}
-        aria-label="Ask Miss Minutes"
-        title="Ask Miss Minutes"
-      >
-        <i className="fa-regular fa-clock" aria-hidden="true" />
-      </button>
-    ) : null;
+    return (
+      <div className="mm-dock">
+        {nudge && (
+          <button type="button" className="mm-nudge" onClick={openChat}>
+            Hey y'all! Need a hand finding something?
+          </button>
+        )}
+        <button
+          type="button"
+          className="mm-dock-btn"
+          onClick={openChat}
+          aria-label="Talk to Miss Minutes"
+          title="Talk to Miss Minutes"
+        >
+          <Figure mood={mood.name} moodKey={mood.key} variant="dock" />
+        </button>
+      </div>
+    );
   }
 
   return (
-    <section className="mmc-panel" aria-label="Miss Minutes chat">
+    <section className="mmc" aria-label="Miss Minutes chat">
       <div className="mmc-head">
-        <span>Miss Minutes</span>
+        <Figure mood={mood.name} moodKey={mood.key} variant="head" />
+        <div className="mmc-id">
+          <p className="mmc-name">Miss Minutes</p>
+          <p className="mmc-status">
+            <span className="mmc-online" aria-hidden="true" />
+            TVA guide · {typing ? "typing…" : "online"}
+          </p>
+        </div>
         <button
           type="button"
-          className="term-close"
+          className="mmc-close"
           onClick={() => setOpen(false)}
           aria-label="Close chat"
         >
-          esc
+          <i className="fa-solid fa-xmark" aria-hidden="true" />
         </button>
       </div>
 
       <div className="mmc-list" ref={listRef} aria-live="polite">
         {messages.map((m, i) => (
-          <p key={i} className={m.from === "mm" ? "mmc-msg mmc-mm" : "mmc-msg mmc-you"}>
-            {m.text}
-          </p>
+          <div key={i} className={"mmc-row " + (m.from === "mm" ? "is-mm" : "is-you")}>
+            <p className="mmc-msg">{m.text}</p>
+          </div>
         ))}
+        {typing && (
+          <div className="mmc-row is-mm">
+            <p className="mmc-msg mmc-typing" aria-label="Miss Minutes is typing">
+              <i />
+              <i />
+              <i />
+            </p>
+          </div>
+        )}
         {latestChips.length > 0 && (
           <div className="mmc-chips">
             {latestChips.map((c) => (
@@ -178,10 +268,13 @@ const MissMinutesChat = () => {
           className="mmc-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask about projects, skills, contact…"
+          placeholder="Ask about projects, experience, contact…"
           aria-label="Ask Miss Minutes"
           autoComplete="off"
         />
+        <button type="submit" className="mmc-send" aria-label="Send" disabled={!input.trim()}>
+          <i className="fa-solid fa-arrow-up" aria-hidden="true" />
+        </button>
       </form>
     </section>
   );
