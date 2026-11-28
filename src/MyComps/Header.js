@@ -1,40 +1,18 @@
-import React, { useEffect, useRef, useState } from "react";
-
-const readTheme = () =>
-  document.documentElement.getAttribute("data-theme") === "dark"
-    ? "dark"
-    : "light";
+import React, { useEffect, useState } from "react";
+import { THEME_EVENT, applyTheme, getTheme } from "../theme";
+import { openTerminal } from "../terminal/events";
 
 const Header = () => {
-  const [theme, setTheme] = useState(readTheme);
-  const transitionTimer = useRef(null);
+  const [theme, setTheme] = useState(getTheme);
 
-  useEffect(
-    () => () => {
-      window.clearTimeout(transitionTimer.current);
-    },
-    []
-  );
+  // Stay in sync when something else (e.g. the terminal) switches theme.
+  useEffect(() => {
+    const onThemeChange = (e) => setTheme(e.detail);
+    window.addEventListener(THEME_EVENT, onThemeChange);
+    return () => window.removeEventListener(THEME_EVENT, onThemeChange);
+  }, []);
 
-  const toggleTheme = () => {
-    const next = theme === "dark" ? "light" : "dark";
-    const root = document.documentElement;
-
-    setTheme(next);
-    root.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("theme", next);
-    } catch (e) {
-      /* private mode — theme still applies for this session */
-    }
-
-    // Brief, subtle color fade while the theme switches.
-    root.classList.add("theme-transition");
-    window.clearTimeout(transitionTimer.current);
-    transitionTimer.current = window.setTimeout(() => {
-      root.classList.remove("theme-transition");
-    }, 300);
-  };
+  const toggleTheme = () => applyTheme(theme === "dark" ? "light" : "dark");
 
   const isDark = theme === "dark";
 
@@ -56,6 +34,15 @@ const Header = () => {
             >
               Resume
             </a>
+            <button
+              type="button"
+              className="theme-toggle terminal-toggle"
+              onClick={openTerminal}
+              aria-label="Open TemPad terminal"
+              title="Open TemPad terminal (` or Ctrl+K)"
+            >
+              <span aria-hidden="true">&gt;_</span>
+            </button>
             <button
               type="button"
               className="theme-toggle"

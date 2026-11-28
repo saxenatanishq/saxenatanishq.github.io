@@ -2097,3 +2097,207 @@ html.theme-transition *::after {
     animation: none;
   }
 }
+
+/* ─── TemPad Terminal (pseudo shell overlay) ─────────── */
+/* Reuses the TemPad's CRT layers (.tva-screen-glow, .tva-scanlines,
+   .tva-grain, .tva-vignette) inside .term-screen. Always the dark CRT
+   palette regardless of site theme — it's a device screen. */
+
+.terminal-toggle {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.term-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 4, 0, 0.55);
+  backdrop-filter: blur(3px);
+  animation: term-fade 0.18s ease-out;
+}
+
+.term-window {
+  width: min(760px, 100%);
+  height: min(520px, 80vh);
+  display: flex;
+  flex-direction: column;
+  background: #120a02;
+  border: 1px solid #5a2a00;
+  border-radius: 10px;
+  padding: 10px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 120, 0, 0.08);
+  animation: term-power-on 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.term-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #b85a12;
+}
+
+.term-close {
+  background: none;
+  border: 0;
+  padding: 0 4px;
+  font-size: 18px;
+  line-height: 1;
+  color: #b85a12;
+  cursor: pointer;
+}
+
+.term-close:hover,
+.term-close:focus-visible {
+  color: #ff7800;
+  outline: none;
+}
+
+.term-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 2px solid #ff7800;
+  box-shadow:
+    0 0 15px rgba(255, 120, 0, 0.35),
+    inset 0 0 20px rgba(255, 120, 0, 0.25);
+  background: #080400;
+  overflow: hidden;
+}
+
+.term-output {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  font-family: "VT323", "IBM Plex Mono", monospace;
+  font-size: 19px;
+  line-height: 1.25;
+  color: #ff8a1f;
+  text-shadow: 0 0 5px rgba(255, 120, 0, 0.7);
+  /* VT323 ligates "fl" etc., which breaks monospace column alignment. */
+  font-variant-ligatures: none;
+  scrollbar-width: thin;
+  scrollbar-color: #5a2a00 transparent;
+}
+
+.term-line {
+  white-space: pre-wrap;
+  word-break: break-word;
+  min-height: 1.25em;
+}
+
+.term-line a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 138, 31, 0.4);
+  text-underline-offset: 3px;
+}
+
+.term-line a:hover {
+  color: #ffd2a6;
+}
+
+.term-cmd {
+  color: #ffd2a6;
+}
+
+.term-accent {
+  color: #ffb066;
+  text-shadow: 0 0 8px rgba(255, 140, 40, 0.9);
+}
+
+.term-dim {
+  color: #a65410;
+  text-shadow: none;
+}
+
+.term-err {
+  color: #ff5a3c;
+  text-shadow: 0 0 6px rgba(255, 60, 30, 0.6);
+}
+
+.term-prompt {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  cursor: text;
+}
+
+.term-ps1 {
+  flex: none;
+  color: #ffd2a6;
+}
+
+.term-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: #ffd2a6;
+  text-shadow: inherit;
+  caret-color: #ff7800;
+}
+
+@keyframes term-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* CRT power-on: a bright horizontal line that opens vertically. */
+@keyframes term-power-on {
+  0% {
+    transform: scaleY(0.01) scaleX(0.6);
+    filter: brightness(3);
+  }
+  60% {
+    transform: scaleY(1.02) scaleX(1);
+    filter: brightness(1.4);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .term-backdrop {
+    padding: 0;
+  }
+
+  .term-window {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    border: 0;
+  }
+
+  .term-output {
+    font-size: 17px;
+    padding: 10px 12px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-backdrop,
+  .term-window {
+    animation: none;
+  }
+}

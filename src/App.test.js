@@ -1,8 +1,49 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+// jsdom lacks these browser APIs used by Body/Footer/TVA.
+beforeAll(() => {
+  window.IntersectionObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  window.matchMedia = (query) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  });
+  HTMLCanvasElement.prototype.getContext = () => null;
+});
+
+test("renders the homepage sections", () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  expect(screen.getByText("About", { selector: ".section-label" })).toBeInTheDocument();
+  expect(screen.getByText("Projects", { selector: ".section-label" })).toBeInTheDocument();
+  expect(screen.getByText("Skills", { selector: ".section-label" })).toBeInTheDocument();
+});
+
+test("the header button opens the TemPad terminal and Escape closes it", () => {
+  render(<App />);
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByLabelText("Open TemPad terminal"));
+  expect(screen.getByRole("dialog", { name: "TemPad terminal" })).toBeInTheDocument();
+
+  act(() => {
+    fireEvent.keyDown(window, { key: "Escape" });
+  });
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+});
+
+test("typing a command prints its output", () => {
+  render(<App />);
+  fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+  const input = screen.getByLabelText("Terminal command");
+  fireEvent.change(input, { target: { value: "cat about.txt" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  expect(
+    screen.getByText(/third-year CSE undergrad/, { selector: ".term-line" })
+  ).toBeInTheDocument();
 });
