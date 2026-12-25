@@ -3,22 +3,16 @@ import skillGroups from "../data/skills";
 import SectionHead from "./SectionHead";
 
 const Skills = () => (
-  <section id="skills" className="section fade-in">
-    <SectionHead n="04" label="Skills" title="Tools of the trade." />
-    <div className="skills">
+  <section id="skills" className="section">
+    <SectionHead title="Skills" />
+    <dl className="skills">
       {skillGroups.map((g) => (
-        <div key={g.label} className="skill-card">
-          <h3 className="skill-label">{g.label}</h3>
-          <ul className="tags">
-            {g.items.map((item) => (
-              <li key={item} className="tag">
-                {item}
-              </li>
-            ))}
-          </ul>
+        <div key={g.label} className="skill">
+          <dt>{g.label}</dt>
+          <dd>{g.items.join(", ")}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   </section>
 );
 

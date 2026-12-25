@@ -1,7 +1,4 @@
-// Open Miss Minutes' chat from anywhere (her figure, the floating button,
-// the terminal's `ask` command). `question` is optional; `say` makes her
-// say a line herself (used by easter eggs).
-export const MM_OPEN_EVENT = "site:miss-minutes-open";
+// Make Miss Minutes hop from anywhere (e.g. her app on the TemPad).
+export const MM_POKE_EVENT = "site:miss-minutes-poke";
 
-export const openMissMinutes = (question, say) =>
-  window.dispatchEvent(new CustomEvent(MM_OPEN_EVENT, { detail: { question, say } }));
+export const pokeMissMinutes = () => window.dispatchEvent(new Event(MM_POKE_EVENT));

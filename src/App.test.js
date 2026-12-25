@@ -19,8 +19,11 @@ beforeAll(() => {
 
 test("renders the homepage sections", () => {
   render(<App />);
-  ["A variant from IIT Kharagpur.", "My branch of the timeline.", "Case files.", "Tools of the trade."].forEach(
+  ["Tanishq Saxena", "About", "Experience", "Projects", "Skills", "Contact"].forEach(
     (name) => expect(screen.getByRole("heading", { name })).toBeInTheDocument()
+  );
+  ["Arena", "Uluru", "Nova Shell"].forEach((name) =>
+    expect(screen.getByRole("heading", { name })).toBeInTheDocument()
   );
   expect(screen.getByText(/IMC Trading · Mumbai/, { selector: ".xp-org" })).toBeInTheDocument();
 });
@@ -45,15 +48,14 @@ test("typing a command prints its output", () => {
   ).toBeInTheDocument();
 });
 
-test("clicking Miss Minutes opens her chat and she answers", async () => {
-  render(<App />);
-  fireEvent.click(screen.getByRole("button", { name: "Talk to Miss Minutes" }));
-  const input = screen.getByRole("textbox", { name: "Ask Miss Minutes" });
-  fireEvent.change(input, { target: { value: "where does he study?" } });
-  fireEvent.submit(input);
-  expect(
-    await screen.findByText(/Computer Science undergrad at IIT Kharagpur/, { selector: ".mmc-msg" })
-  ).toBeInTheDocument();
+test("Miss Minutes hops when clicked, from the TemPad too, and has no chat", () => {
+  const { container } = render(<App />);
+  expect(container.querySelector(".mm-motion.is-idle")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Miss Minutes" }));
+  expect(container.querySelector(".mm-motion.is-hop")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Miss Minutes: say hi" }));
+  expect(container.querySelector(".mm-motion.is-walk")).toBeInTheDocument();
+  expect(screen.getAllByRole("textbox")).toHaveLength(1); // only the terminal
 });
 
 test("typing 'loki' toggles Variant mode and Miss Minutes reports it", () => {
@@ -63,6 +65,7 @@ test("typing 'loki' toggles Variant mode and Miss Minutes reports it", () => {
   expect(screen.getByText(/Nexus event detected/)).toBeInTheDocument();
   "loki".split("").forEach((key) => fireEvent.keyDown(document.body, { key }));
   expect(document.documentElement.hasAttribute("data-variant")).toBe(false);
+  expect(screen.getByText(/Timeline restored/)).toBeInTheDocument();
 });
 
 test("the TemPad's Settings app switches Variant mode; the header pill switches back", () => {

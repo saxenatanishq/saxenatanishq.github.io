@@ -26,7 +26,7 @@ const BlogsPage = () => {
     <main className="main">
       <div className="container">
         <section className="section blogs">
-          <SectionHead label="Blogs" title="Field notes." />
+          <SectionHead title="Blogs" />
 
           {blogs.length === 0 ? (
             <p className="blog-empty">No blogs for now.</p>

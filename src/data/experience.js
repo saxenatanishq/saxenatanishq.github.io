@@ -1,5 +1,5 @@
 // Experience timeline, newest first. Rendered by Experience.js and read by
-// the TemPad terminal (`cat experience.txt`) and Miss Minutes.
+// the TemPad terminal (`cat experience.txt`).
 // `upcoming: true` draws the entry as a branch that hasn't happened yet.
 
 const experience = [
@@ -21,7 +21,6 @@ const experience = [
     start: "Apr 2025",
     end: "Present",
     desc: "Robotics research on localization and planning for autonomous vehicles.",
-    tags: ["Robotics", "SLAM"],
   },
   {
     id: "codeclub",

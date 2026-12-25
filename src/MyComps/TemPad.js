@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { cachedJSON } from "../lib/cachedJSON";
 import { CONTACT } from "../data/profile";
-import { openMissMinutes } from "../missMinutes/events";
+import { pokeMissMinutes } from "../missMinutes/events";
 import { openTerminal } from "../terminal/events";
 import { toggleNexusEvent } from "../easterEggs";
 import { goTo } from "../navigation";
@@ -12,7 +12,7 @@ import { goTo } from "../navigation";
  * with the four TemPad apps on the left and the variant file on the right.
  * It tilts toward the pointer while a glare slides across the glass, and
  * floats gently when idle. The apps are real buttons:
- *   Time Door → the terminal, Miss Minutes → her chat,
+ *   Time Door → the terminal, Miss Minutes → makes her hop,
  *   Settings → TVA / Variant mode, Directory → projects.
  * The file cycles 3 frozen screens (+ a live one) every ~5.5s.
  */
@@ -105,9 +105,9 @@ const Icon = ({ name }) => {
 
 const APPS = [
   { id: "door", label: "TIMEDOOR", title: "Time Door: jump to the terminal", run: openTerminal },
-  { id: "mm", label: "MISS MINUTES", title: "Miss Minutes: open her chat", run: () => openMissMinutes() },
+  { id: "mm", label: "MISS MINUTES", title: "Miss Minutes: say hi", run: pokeMissMinutes },
   { id: "gear", label: "SETTINGS", title: "Settings: switch TVA / Variant mode", run: toggleNexusEvent },
-  { id: "dir", label: "DIRECTORY", title: "Directory: open the case files", run: () => goTo("projects") },
+  { id: "dir", label: "DIRECTORY", title: "Directory: jump to projects", run: () => goTo("projects") },
 ];
 
 const TemPad = () => {

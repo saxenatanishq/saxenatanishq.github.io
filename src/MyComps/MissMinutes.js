@@ -5,7 +5,7 @@ import React from "react";
  * implementation, translated 1:1 into React markup (class names namespaced
  * with `mm-`). Pure CSS drawing + keyframe animation, no images. Styles in
  * src/styles/missMinutes.css; this is only the (decorative) drawing — the
- * chat (MissMinutesChat.js) wraps, scales and moves it.
+ * dock (MissMinutesDock.js) wraps, scales and moves it.
  */
 const SECOND_MARKS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 

@@ -1,6 +1,6 @@
 // Navigate to a homepage section ("about", "projects", ...), the Blogs
 // route ("blogs") or the top ("home") via the hash routing in App.js.
-// Shared by the terminal and Miss Minutes.
+// Shared by the terminal and the TemPad.
 export const goTo = (target) => {
   if (target === "home") {
     if (window.location.hash.startsWith("#/")) window.location.hash = "";

@@ -1,4 +1,4 @@
-// Lets anything (keyboard shortcut, Miss Minutes, easter eggs) jump to the
+// Lets anything (keyboard shortcut, the TemPad) jump to the
 // TemPad terminal in the hero without importing it. From another route
 // (e.g. #/blogs) it goes home first, then asks once the hero has mounted.
 export const TERMINAL_OPEN_EVENT = "site:terminal-open";

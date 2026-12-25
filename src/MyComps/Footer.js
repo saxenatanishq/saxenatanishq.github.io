@@ -1,8 +1,8 @@
 import React, { useEffect, useRef } from "react";
-import { CONTACT, RESUME_URL } from "../data/profile";
+import { CONTACT } from "../data/profile";
 
 /**
- * Footer: a short contact call-to-action, a thin Sacred Timeline strip
+ * Footer: contact links, a thin Sacred Timeline strip
  * (2D canvas: one thread, branches swaying off it) and a credits row.
  * The strip only animates while on screen, and holds still for reduced
  * motion. Colors come from --tl-main / --tl-branch.
@@ -114,35 +114,21 @@ const Footer = () => {
 
   return (
     <footer className="footer" id="contact">
-      <div className="container footer-cta">
-        <p className="section-label">
-          <span className="section-num">05</span>Contact
+      <div className="container">
+        <h2 className="section-title">Contact</h2>
+        <p className="footer-text">Got something to say? Drop me an email.</p>
+        <p className="links">
+          <a href={"mailto:" + CONTACT.email}>{CONTACT.email}</a>
+          <a href={CONTACT.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
         </p>
-        <h2 className="footer-title">Let's talk across timelines.</h2>
-        <p className="footer-text">
-          Got something to say? Drop me an email.
-        </p>
-        <div className="footer-actions">
-          <a className="btn btn-primary" href={"mailto:" + CONTACT.email}>
-            <i className="fa-regular fa-envelope" aria-hidden="true" /> {CONTACT.email}
-          </a>
-          <a className="btn" href={CONTACT.github} target="_blank" rel="noopener noreferrer">
-            <i className="fa-brands fa-github" aria-hidden="true" /> GitHub
-          </a>
-          <a className="btn" href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer">
-            <i className="fa-brands fa-linkedin" aria-hidden="true" /> LinkedIn
-          </a>
-        </div>
       </div>
 
       <canvas className="footer-timeline" ref={canvasRef} aria-hidden="true" />
 
       <div className="container footer-bottom">
         <span>© 2026 Tanishq Saxena</span>
-        <span className="footer-mono">Authorized by the TVA · TSQ1130</span>
-        <a href={RESUME_URL} target="_blank" rel="noopener noreferrer">
-          Resume ↗
-        </a>
+        <span>Authorized by the TVA · TSQ1130</span>
       </div>
     </footer>
   );

@@ -4,7 +4,7 @@
 // commands that hit a public API). The Terminal component prints `out` and
 // performs `effects`:
 //   { type: "clear" } | { type: "exit" } | { type: "go", target }
-//   { type: "open", url } | { type: "theme", value } | { type: "ask", text }
+//   { type: "open", url } | { type: "theme", value }
 //   { type: "variant", on }
 // An output line is a string or { text, tone?, href? } where tone is one of
 // "dim" | "accent" | "err".
@@ -71,8 +71,7 @@ const projectList = (cols = 80) => {
       text:
         String(p.n).padStart(2) +
         "  " +
-        (wide ? p.slug.padEnd(34) + (p.link ? p.date : "[CLASSIFIED]") : p.slug),
-      tone: p.link ? undefined : "dim",
+        (wide ? p.slug.padEnd(34) + p.date : p.slug),
     })),
     { text: "info <n|name> for details · open <n|name> for source", tone: "dim" },
   ];
@@ -183,11 +182,6 @@ const COMMANDS = {
           ]);
         })
         .catch(() => err("cf: temporal interference — Codeforces is unreachable right now")),
-  },
-  ask: {
-    desc: "ask Miss Minutes (ask what's new)",
-    run: (args) =>
-      ok(["Paging Miss Minutes…"], [{ type: "ask", text: args.join(" ") }]),
   },
   resume: {
     desc: "open my resume",

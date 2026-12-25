@@ -1,25 +1,15 @@
 import { useEffect } from "react";
 import { isVariant, setVariant } from "./theme";
-import { openMissMinutes } from "./missMinutes/events";
 
 // Konami code, or typing "loki" anywhere outside a text field, toggles
-// Variant mode and Miss Minutes reports the nexus event.
+// Variant mode. Miss Minutes announces it (see MissMinutesDock.js).
 const KONAMI = [
   "ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown",
   "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a",
 ];
 const WORD = "loki";
 
-export const toggleNexusEvent = () => {
-  const on = !isVariant();
-  setVariant(on);
-  openMissMinutes(
-    undefined,
-    on
-      ? "Nexus event detected! A variant's loose on the timeline. I've switched y'all to Variant mode. Do it again (or type `theme tva` in the terminal) to set things right."
-      : "Phew. Timeline restored. For all time. Always."
-  );
-};
+export const toggleNexusEvent = () => setVariant(!isVariant());
 
 export function useEasterEggs() {
   useEffect(() => {

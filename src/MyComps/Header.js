@@ -47,7 +47,7 @@ const Header = () => {
           if (window.location.hash.startsWith("#/")) window.location.hash = "";
           window.scrollTo({ top: 0, behavior: "smooth" });
         }}>
-          Tanishq Saxena<span className="brand-dot">.</span>
+          Tanishq Saxena
         </a>
         <nav className="nav" aria-label="Main">
           {variant && (
@@ -58,7 +58,7 @@ const Header = () => {
               aria-label="Variant mode is on. Switch back to TVA"
               title="Variant mode is on. Click to restore the TVA timeline."
             >
-              Variant <span aria-hidden="true">×</span>
+              <span className="variant-word">Variant</span> <span aria-hidden="true">×</span>
             </button>
           )}
           {LINKS.map((l) => (
@@ -70,7 +70,7 @@ const Header = () => {
               {l.label}
             </a>
           ))}
-          <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="nav-resume">
+          <a href={RESUME_URL} target="_blank" rel="noopener noreferrer" className="nav-wide">
             Resume
           </a>
           <button

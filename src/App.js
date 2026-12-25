@@ -6,7 +6,7 @@ import Header from "./MyComps/Header";
 import Footer from "./MyComps/Footer";
 import Body from "./MyComps/Body";
 import BlogsPage from "./MyComps/BlogsPage";
-import MissMinutesChat from "./MyComps/MissMinutesChat";
+import MissMinutesDock from "./MyComps/MissMinutesDock";
 import { useEasterEggs } from "./easterEggs";
 import { onTerminalShortcut } from "./terminal/events";
 
@@ -17,8 +17,8 @@ const getRoute = () =>
   window.location.hash.startsWith("#/blogs") ? "blogs" : "home";
 
 // Scroll to the homepage section named by the hash, if any. Uses offsetTop
-// (layout position, ignoring the .fade-in translateY) minus the section's
-// scroll-margin-top, so the heading lands where a normal anchor click would.
+// minus the section's scroll-margin-top, so the heading lands where a normal
+// anchor click would.
 const scrollToAnchor = (behavior) => {
   const anchor = window.location.hash.slice(1);
   if (!anchor || anchor.startsWith("/")) return;
@@ -75,7 +75,7 @@ function App() {
       <Header />
       {route === "blogs" ? <BlogsPage /> : <Body />}
       <Footer />
-      <MissMinutesChat />
+      <MissMinutesDock />
     </div>
   );
 }

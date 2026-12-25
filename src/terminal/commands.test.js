@@ -21,11 +21,10 @@ test("open opens a project's repo by alias or number", () => {
     type: "open",
     url: "https://github.com/saxenatanishq/nova-shell",
   });
-  expect(run("open civix").effects[0]).toEqual({
-    type: "open",
-    url: "https://github.com/swrno/civix",
-  });
-  expect(run("open 2").effects[0].type).toBe("open");
+  expect(run("open 3").effects[0].type).toBe("open");
+  // No public source yet: refuses instead of opening an empty URL.
+  expect(run("open arena").effects).toEqual([]);
+  expect(run("open arena").out[0].tone).toBe("err");
 });
 
 test("theme validates its argument", () => {
@@ -57,7 +56,7 @@ test("hidden lore commands work but stay out of completion", () => {
 test("narrow terminals get compact listings", () => {
   const narrow = run("projects", { cols: 40 }).out;
   expect(narrow.every((l) => !/Dec 2025/.test(l.text))).toBe(true);
-  expect(run("projects", { cols: 90 }).out[1].text).toMatch(/Dec 2025/);
+  expect(run("projects", { cols: 90 }).out[3].text).toMatch(/Dec 2025/);
   expect(run("neofetch", { cols: 40 }).out[0]).toBe("variant   TSQ1130");
 });
 

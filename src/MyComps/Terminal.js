@@ -3,7 +3,6 @@ import { complete, run } from "../terminal/commands";
 import { TERMINAL_OPEN_EVENT } from "../terminal/events";
 import { applyTheme, getTheme, setVariant } from "../theme";
 import { goTo } from "../navigation";
-import { openMissMinutes } from "../missMinutes/events";
 
 /**
  * TemPad Terminal: a pseudo shell that lives in the hero, always on.
@@ -15,7 +14,7 @@ import { openMissMinutes } from "../missMinutes/events";
 
 const PROMPT = "variant@tva:~$";
 const DEMO = "neofetch";
-const SUGGESTIONS = ["help", "projects", "cd experience", "cat contact.txt", "ask hi"];
+const SUGGESTIONS = ["help", "projects", "cat contact.txt", "theme variant"];
 
 const BANNER = [{ text: "TemPad OS v3000 · type `help` or tap a command below", tone: "dim" }];
 
@@ -87,7 +86,6 @@ const Terminal = () => {
       else if (fx.type === "theme") applyTheme(fx.value);
       else if (fx.type === "variant") setVariant(fx.on);
       else if (fx.type === "open") window.open(fx.url, "_blank", "noopener");
-      else if (fx.type === "ask") openMissMinutes(fx.text);
       else if (fx.type === "go") window.setTimeout(() => goTo(fx.target), 250);
     });
   };
@@ -122,7 +120,7 @@ const Terminal = () => {
   const api = useRef(null);
   api.current = { execute, stopDemo, focusPrompt };
 
-  // Jump here when asked (` / Ctrl+K, Miss Minutes, …).
+  // Jump here when asked (` / Ctrl+K, the TemPad).
   useEffect(() => {
     const onOpen = () => {
       api.current.stopDemo();
@@ -206,11 +204,6 @@ const Terminal = () => {
       }}
     >
       <div className="term-bar">
-        <span className="term-dots" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </span>
         <span className="term-title">tempad — terminal</span>
         <span className="term-kbd" aria-hidden="true">
           ` / ctrl k
