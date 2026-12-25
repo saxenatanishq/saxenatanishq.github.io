@@ -7,7 +7,7 @@
     <title>Pruned · Tanishq Saxena</title>
     <link rel="icon" href="/favicon.ico" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -25,17 +25,15 @@
     </script>
     <style>
       :root {
-        --bg: #f7f5f1;
-        --text: #171412;
-        --muted: #857c72;
-        --border: #d3cbbf;
+        --bg: #ffffff;
+        --text: #1a1a1a;
+        --muted: #666666;
         --accent: #c2410c;
       }
       [data-theme="dark"] {
-        --bg: #0c0b0a;
-        --text: #f4efe8;
-        --muted: #7d756c;
-        --border: #3a342e;
+        --bg: #111111;
+        --text: #ededed;
+        --muted: #969696;
         --accent: #ff7a1a;
       }
       * {
@@ -50,17 +48,14 @@
         padding: 24px 16px;
         background: var(--bg);
         color: var(--text);
-        font-family: "Inter", system-ui, sans-serif;
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
       }
       main {
         max-width: 460px;
       }
       .code {
         margin: 0 0 12px;
-        font-family: "IBM Plex Mono", monospace;
-        font-size: 12px;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        font-size: 14px;
         color: var(--accent);
       }
       h1 {
@@ -75,16 +70,11 @@
         color: var(--muted);
       }
       a {
-        display: inline-block;
-        padding: 6px 14px;
-        font-size: 14px;
         color: var(--text);
-        text-decoration: none;
-        border: 1px solid var(--border);
-        border-radius: 999px;
+        text-underline-offset: 3px;
       }
       a:hover {
-        border-color: var(--accent);
+        color: var(--accent);
       }
     </style>
   </head>
